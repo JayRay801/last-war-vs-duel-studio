@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Last War VS Duel Infographic Studio</title>
+  <meta name="description" content="Editable 6-day Last War: Survival VS Alliance Duel strategy infographic generator with live Netlify Blobs persistence and high-resolution PNG export." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Barlow Condensed"', 'Impact', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --day-accent: #06b6d4;
+      --day-accent-bright: #22d3ee;
+      --day-accent-rgb: 6, 182, 212;
+      --day-bright-rgb: 34, 211, 238;
+      --hud-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #05080f;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080d17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Studio tactical workspace backdrop */
+    .studio-bg {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(var(--day-accent-rgb), 0.12), transparent 40%),
+        radial-gradient(circle at 90% 20%, rgba(15, 23, 42, 0.9), transparent 55%),
+        #05080f;
+    }
+
+    /* Preview stage surface */
+    .stage-surface {
+      background:
+        radial-gradient(circle at center, rgba(15, 23, 42, 0.72) 0%, rgba(5, 8, 15, 0.96) 100%);
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        radial-gradient(circle at center, rgba(var(--day-accent-rgb), 0.08), rgba(5, 8, 15, 0.95) 75%);
+      background-size: 22px 22px, 100% 100%;
+    }
+
+    /* Infographic virtual canvas card */
+    .hud-canvas {
+      position: relative;
+      background: linear-gradient(155deg, #070b12 0%, #0a101d 48%, #0c1322 100%);
+      color: #f8fafc;
+      overflow: hidden;
+      transform-origin: top left;
+      user-select: none;
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(var(--day-accent-rgb), 0.25);
+    }
+
+    .hud-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity: 0.55;
+    }
+
+    .hud-glow-top {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 86% 12%, rgba(var(--day-accent-rgb), 0.22), transparent 44%),
+        radial-gradient(circle at 12% 88%, rgba(var(--day-accent-rgb), 0.10), transparent 40%);
+    }
+
+    .hud-inner-frame {
+      position: absolute;
+      inset: 22px;
+      border: 1.5px solid rgba(var(--day-accent-rgb), 0.24);
+      pointer-events: none;
+    }
+
+    .hud-bracket {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .hud-bracket--tl {
+      top: 16px;
+      left: 16px;
+      border-top: 4px solid var(--day-accent-bright);
+      border-left: 4px solid var(--day-accent-bright);
+    }
+    .hud-bracket--tr {
+      top: 16px;
+      right: 16px;
+      border-top: 4px solid var(--day-accent-bright);
+      border-right: 4px solid var(--day-accent-bright);
+    }
+    .hud-bracket--bl {
+      bottom: 16px;
+      left: 16px;
+      border-bottom: 4px solid var(--day-accent-bright);
+      border-left: 4px solid var(--day-accent-bright);
+    }
+    .hud-bracket--br {
+      bottom: 16px;
+      right: 16px;
+      border-bottom: 4px solid var(--day-accent-bright);
+      border-right: 4px solid var(--day-accent-bright);
+    }
+
+    .hud-emblem-frame {
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      background: linear-gradient(145deg, rgba(var(--day-accent-rgb), 0.20), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid rgba(var(--day-bright-rgb), 0.55);
+      box-shadow: inset 0 0 28px rgba(var(--day-accent-rgb), 0.24);
+    }
+
+    .hud-card-accent {
+      background: linear-gradient(180deg, rgba(13, 21, 36, 0.95) 0%, rgba(9, 14, 25, 0.96) 100%);
+      border: 2px solid rgba(var(--day-accent-rgb), 0.52);
+      box-shadow: inset 0 1px 0 rgba(var(--day-bright-rgb), 0.16);
+    }
+
+    .hud-card-hold {
+      background: linear-gradient(180deg, rgba(24, 13, 18, 0.95) 0%, rgba(14, 9, 14, 0.96) 100%);
+      border: 2px solid rgba(239, 68, 68, 0.58);
+      box-shadow: inset 0 1px 0 rgba(248, 113, 113, 0.16);
+    }
+
+    .hud-banner-phase2 {
+      background: linear-gradient(115deg, rgba(var(--day-accent-rgb), 0.24) 0%, rgba(12, 20, 36, 0.96) 45%, rgba(var(--day-accent-rgb), 0.16) 100%);
+      border: 2px solid rgba(var(--day-bright-rgb), 0.72);
+      box-shadow: 0 0 36px rgba(var(--day-accent-rgb), 0.16), inset 0 1px 0 rgba(var(--day-bright-rgb), 0.25);
+    }
+
+    /* Tactical HUD inputs */
+    .studio-input {
+      background-color: #090f1b;
+      border: 1px solid #1e293b;
+      color: #f1f5f9;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      width: 100%;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .studio-input:focus {
+      outline: none;
+      border-color: var(--day-accent-bright);
+      box-shadow: 0 0 0 2px rgba(var(--day-accent-rgb), 0.22);
+    }
+
+    .day-tab-btn[data-active="true"] {
+      background: linear-gradient(180deg, rgba(var(--day-accent-rgb), 0.22), rgba(var(--day-accent-rgb), 0.08));
+      border-color: var(--day-accent-bright);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(var(--day-accent-rgb), 0.18);
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-animate {
+      animation: modalIn 160ms ease-out;
+    }
+  </style>
+</head>
+<body class="studio-bg min-h-screen flex flex-col">
+
+  <!-- TOP COMMAND BAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070b12]/95 backdrop-blur-md">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Live Sync Status Pill -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg border border-slate-700/80 bg-slate-900/90 flex items-center justify-center shadow-inner"
+               style="border-color: rgba(var(--day-accent-rgb), 0.45); box-shadow: inset 0 0 14px rgba(var(--day-accent-rgb), 0.18);">
+            <i data-lucide="crosshair" class="w-5 h-5" style="color: var(--day-accent-bright);"></i>
+          </div>
+          <div>
+            <h1 class="font-display text-lg sm:text-xl font-extrabold uppercase tracking-wider text-white leading-none">
+              Last War VS Duel Infographic Studio
+            </h1>
+            <p class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mt-0.5">
+              6-Day Alliance Strategy Command HUD
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Sync Status Pill -->
+        <div id="sync-status-pill"
+             role="status"
+             aria-live="polite"
+             class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono border border-slate-700 bg-slate-900/90 text-slate-300">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">Connecting…</span>
+          <span id="sync-pin-badge" class="hidden items-center gap-1 pl-1.5 border-l border-slate-700 text-amber-300" title="Officer PIN required to save to live site">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            <span>PIN</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Primary Studio Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-backup-json" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer"
+                title="Export full 6-day playbook JSON backup">
+          <i data-lucide="file-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="hidden sm:inline">Backup JSON</span>
+          <span class="sm:hidden">Backup</span>
+        </button>
+
+        <button id="btn-load-json" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer"
+                title="Load 6-day playbook from a JSON backup file">
+          <i data-lucide="file-up" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="hidden sm:inline">Load JSON</span>
+          <span class="sm:hidden">Load</span>
+        </button>
+        <input id="input-load-json" type="file" accept="application/json,.json" class="hidden" />
+
+        <button id="btn-copy-text" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer"
+                title="Copy active day strategy as Discord-formatted markdown">
+          <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>Copy Text</span>
+        </button>
+
+        <button id="btn-download-png" type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border transition cursor-pointer"
+                style="border-color: rgba(var(--day-accent-rgb), 0.55);"
+                title="Render high-res PNG infographic to disk">
+          <i data-lucide="download" class="w-3.5 h-3.5" style="color: var(--day-accent-bright);"></i>
+          <span>Download PNG</span>
+        </button>
+
+        <button id="btn-save-site" type="button"
+                class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-950 transition shadow-lg cursor-pointer"
+                style="background-color: var(--day-accent-bright);"
+                title="Persist playbook to Netlify Blobs across all devices">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span id="btn-save-label">Save to Site</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DAY SWITCHER + FORMAT SWITCHER + MOBILE TABS -->
+    <div class="border-t border-slate-800/70 bg-[#080d17]/95">
+      <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- 6-Day Selector -->
+        <div id="day-selector" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 flex-1"></div>
+
+        <!-- Aspect Ratio Switcher & Mobile Preview/Edit Tabs -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+          <div id="aspect-switcher" class="inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5" role="group" aria-label="Infographic aspect ratio">
+            <button type="button" data-aspect="4:5" class="aspect-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition cursor-pointer">
+              4:5 Discord
+            </button>
+            <button type="button" data-aspect="1:1" class="aspect-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition cursor-pointer">
+              1:1 Square
+            </button>
+            <button type="button" data-aspect="16:9" class="aspect-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition cursor-pointer">
+              16:9 Wide
+            </button>
+          </div>
+
+          <!-- Mobile Tabs -->
+          <div class="lg:hidden inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5" role="tablist">
+            <button id="tab-preview" type="button" role="tab" aria-selected="true"
+                    class="px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer bg-slate-800 text-white">
+              Preview
+            </button>
+            <button id="tab-edit" type="button" role="tab" aria-selected="false"
+                    class="px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer text-slate-400">
+              Edit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: SPLIT PREVIEW (LEFT) & LIVE EDITOR (RIGHT) -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- PREVIEW PANE -->
+    <section id="pane-preview" class="lg:col-span-7 xl:col-span-7 flex flex-col gap-2">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+          <span class="uppercase tracking-wider text-slate-300 font-semibold">Live Tactical Preview</span>
+          <span>•</span>
+          <span id="preview-dims-label">1080 × 1350 px</span>
+        </div>
+        <span id="preview-filename-hint" class="text-[11px] font-mono text-slate-500 hidden sm:inline">
+          LastWar_VS_Day1_Radar_Training.png
+        </span>
+      </div>
+
+      <div id="preview-stage"
+           class="stage-surface rounded-xl border border-slate-800/90 p-3 sm:p-5 flex items-center justify-center min-h-[420px] lg:min-h-[calc(100vh-195px)] overflow-hidden">
+        <div id="stage-box" class="relative shrink-0">
+          <div id="hud-card" class="hud-canvas rounded-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITOR PANE -->
+    <aside id="pane-edit" class="hidden lg:block lg:col-span-5 xl:col-span-5">
+      <div class="rounded-xl border border-slate-800 bg-[#0b111e]/95 shadow-2xl overflow-hidden flex flex-col lg:max-h-[calc(100vh-165px)]">
+        <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/70 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4" style="color: var(--day-accent-bright);"></i>
+            <h2 id="editor-heading" class="font-display text-base font-bold uppercase tracking-wider text-white">
+              Day 1 Strategy Editor
+            </h2>
+          </div>
+          <button id="btn-reset-day" type="button"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 border border-slate-700 transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Day Defaults</span>
+          </button>
+        </div>
+
+        <div id="editor-form-scroll" class="p-4 space-y-5 overflow-y-auto">
+          <!-- Global Alliance Meta -->
+          <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">Alliance Global Header</span>
+              <span class="text-[10px] font-mono text-slate-500">Shared across all 6 days</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ed-alliance-tag" class="block text-xs font-medium text-slate-300 mb-1">Alliance Tag</label>
+                <input id="ed-alliance-tag" type="text" class="studio-input font-mono font-bold" maxlength="20" placeholder="[ALLY]" />
+              </div>
+              <div>
+                <label for="ed-series-label" class="block text-xs font-medium text-slate-300 mb-1">Series Label</label>
+                <input id="ed-series-label" type="text" class="studio-input uppercase" maxlength="40" placeholder="VS ALLIANCE DUEL" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Day Identity & Hero Banner -->
+          <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-3">
+            <span class="block text-[11px] font-mono uppercase tracking-widest text-slate-400">Day Header & Operation Codename</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="ed-day-title" class="block text-xs font-medium text-slate-300 mb-1">Day Title</label>
+                <input id="ed-day-title" type="text" class="studio-input font-semibold" maxlength="40" />
+              </div>
+              <div>
+                <label for="ed-duel-points" class="block text-xs font-medium text-slate-300 mb-1">Duel Points Pill</label>
+                <input id="ed-duel-points" type="text" class="studio-input font-mono uppercase" maxlength="24" />
+              </div>
+            </div>
+            <div>
+              <label for="ed-codename" class="block text-xs font-medium text-slate-300 mb-1">Operation Codename</label>
+              <input id="ed-codename" type="text" class="studio-input font-mono uppercase" maxlength="72" />
+            </div>
+          </div>
+
+          <!-- KPI Callouts -->
+          <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-3">
+            <span class="block text-[11px] font-mono uppercase tracking-widest text-slate-400">2-Up KPI Callouts</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-2">
+                <div>
+                  <label for="ed-target-value" class="block text-xs font-medium text-slate-300 mb-1">Target Score</label>
+                  <input id="ed-target-value" type="text" class="studio-input font-bold" maxlength="28" />
+                </div>
+                <div>
+                  <label for="ed-target-sub" class="block text-xs font-medium text-slate-400 mb-1">Target Subtext</label>
+                  <input id="ed-target-sub" type="text" class="studio-input text-xs" maxlength="54" />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <div>
+                  <label for="ed-timing-value" class="block text-xs font-medium text-slate-300 mb-1">Key Time</label>
+                  <input id="ed-timing-value" type="text" class="studio-input font-bold" maxlength="28" />
+                </div>
+                <div>
+                  <label for="ed-timing-sub" class="block text-xs font-medium text-slate-400 mb-1">Timing Subtext</label>
+                  <input id="ed-timing-sub" type="text" class="studio-input text-xs" maxlength="54" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 1 List -->
+          <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-3"
+               style="border-left: 3px solid var(--day-accent);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-widest" style="color: var(--day-accent-bright);">Phase 1 / Use & Push</span>
+              <button type="button" data-add-list="phase1Items"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Add Bullet</span>
+              </button>
+            </div>
+            <div>
+              <label for="ed-phase1-title" class="block text-xs font-medium text-slate-400 mb-1">Section Title</label>
+              <input id="ed-phase1-title" type="text" class="studio-input font-semibold uppercase text-xs font-mono" maxlength="64" />
+            </div>
+            <div id="list-phase1Items" class="space-y-2"></div>
+          </div>
+
+          <!-- Strict Hold List -->
+          <div class="rounded-lg border border-red-900/60 bg-slate-950/60 p-3.5 space-y-3"
+               style="border-left: 3px solid #ef4444;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-widest text-red-400">Strict Hold — Do Not Spend</span>
+              <button type="button" data-add-list="holdItems"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-red-950/70 hover:bg-red-900/70 text-red-200 border border-red-800/70 transition cursor-pointer">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Add Hold</span>
+              </button>
+            </div>
+            <div>
+              <label for="ed-hold-title" class="block text-xs font-medium text-slate-400 mb-1">Section Title</label>
+              <input id="ed-hold-title" type="text" class="studio-input font-semibold uppercase text-xs font-mono" maxlength="64" />
+            </div>
+            <div id="list-holdItems" class="space-y-2"></div>
+          </div>
+
+          <!-- Phase 2 List -->
+          <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-3"
+               style="border-left: 3px solid var(--day-accent-bright);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-widest" style="color: var(--day-accent-bright);">Phase 2 / Timed Action</span>
+              <button type="button" data-add-list="phase2Items"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Add Action</span>
+              </button>
+            </div>
+            <div>
+              <label for="ed-phase2-title" class="block text-xs font-medium text-slate-400 mb-1">Banner Title</label>
+              <input id="ed-phase2-title" type="text" class="studio-input font-semibold uppercase text-xs font-mono" maxlength="64" />
+            </div>
+            <div id="list-phase2Items" class="space-y-2"></div>
+          </div>
+
+          <!-- Footer Prep Note -->
+          <div class="rounded-lg border border-slate-800/90 bg-slate-950/60 p-3.5 space-y-2">
+            <label for="ed-footer-note" class="block text-[11px] font-mono uppercase tracking-widest text-slate-400">
+              Footer Next-Day Prep Note
+            </label>
+            <textarea id="ed-footer-note" rows="3" class="studio-input text-xs leading-relaxed resize-y" maxlength="260"></textarea>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- OFFICER PIN MODAL -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal-animate w-full max-w-md rounded-xl border border-slate-700 bg-[#0b111e] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/40 flex items-center justify-center">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div>
+            <h3 id="pin-modal-title" class="font-display text-lg font-bold uppercase tracking-wider text-white">
+              R4/R5 Officer Verification
+            </h3>
+            <p class="text-xs text-slate-400">Enter the alliance Editor PIN to publish live updates.</p>
+          </div>
+        </div>
+        <button id="pin-close-x" type="button" class="text-slate-400 hover:text-white p-1 rounded cursor-pointer" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="pin-form" class="p-5 space-y-4">
+        <div>
+          <label for="pin-input" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5">
+            Editor PIN
+          </label>
+          <input id="pin-input" type="password" autocomplete="current-password"
+                 class="studio-input font-mono text-base tracking-widest"
+                 placeholder="Enter EDITOR_PIN" required />
+          <p id="pin-error" class="hidden mt-2 text-xs text-red-400 font-medium"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button id="pin-cancel" type="button"
+                  class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+            Cancel
+          </button>
+          <button id="pin-submit" type="submit"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-950 transition cursor-pointer"
+                  style="background-color: var(--day-accent-bright);">
+            <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+            <span>Unlock &amp; Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST REGION -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'lw_vs_playbook_v1';
+
+      const ASPECT_CONFIG = {
+        '4:5': { width: 1080, height: 1350, label: '1080 × 1350 px', short: '4:5 Discord' },
+        '1:1': { width: 1080, height: 1080, label: '1080 × 1080 px', short: '1:1 Square' },
+        '16:9': { width: 1600, height: 900, label: '1600 × 900 px', short: '16:9 Wide' },
+      };
+
+      const DAY_THEMES = {
+        day1: {
+          num: 1,
+          shortCode: 'D1',
+          accent: '#06b6d4',
+          bright: '#22d3ee',
+          accentRgb: '6, 182, 212',
+          brightRgb: '34, 211, 238',
+          motif: 'radar',
+          emblem: 'radar',
+        },
+        day2: {
+          num: 2,
+          shortCode: 'D2',
+          accent: '#f59e0b',
+          bright: '#fbbf24',
+          accentRgb: '245, 158, 11',
+          brightRgb: '251, 191, 36',
+          motif: 'blueprint',
+          emblem: 'fortress',
+        },
+        day3: {
+          num: 3,
+          shortCode: 'D3',
+          accent: '#a855f7',
+          bright: '#c084fc',
+          accentRgb: '168, 85, 247',
+          brightRgb: '192, 132, 252',
+          motif: 'circuit',
+          emblem: 'atom',
+        },
+        day4: {
+          num: 4,
+          shortCode: 'D4',
+          accent: '#eab308',
+          bright: '#fde047',
+          accentRgb: '234, 179, 8',
+          brightRgb: '253, 224, 71',
+          motif: 'starburst',
+          emblem: 'shieldStar',
+        },
+        day5: {
+          num: 5,
+          shortCode: 'D5',
+          accent: '#f97316',
+          bright: '#fb923c',
+          accentRgb: '249, 115, 22',
+          brightRgb: '251, 146, 60',
+          motif: 'chevrons',
+          emblem: 'chevrons',
+        },
+        day6: {
+          num: 6,
+          shortCode: 'D6',
+          accent: '#ef4444',
+          bright: '#f87171',
+          accentRgb: '239, 68, 68',
+          brightRgb: '248, 113, 113',
+          motif: 'hazard',
+          emblem: 'crosshair',
+        },
+      };
+
+      const DAY_KEYS = ['day1', 'day2', 'day3', 'day4', 'day5', 'day6'];
+
+      function createDefaultDays() {
+        return {
+          day1: {
+            title: 'Radar Training',
+            duelPoints: '1 DUEL PT',
+            codename: 'OPERATION: 7.2M HOLD & 23:58 DUMP',
+            targetValue: '7.2M PTS',
+            targetSub: 'All 9 Chests — NO Held Items',
+            timingValue: '23:58 ST',
+            timingSub: 'Server Time Final Dump',
+            phase1Title: 'PHASE 1: HIT 7.2M (00:00–23:57 ST)',
+            phase1Items: [
+              'Claim pre-stacked Radar Missions (saved from Sunday)',
+              'Burn Stamina on rallies, radar tasks & map zombies',
+              'Gather Food, Iron & Coins nonstop all day',
+              'Open Drone Skill Chip Chests to push to 7.2M',
+            ],
+            holdTitle: 'STRICT HOLD — DO NOT SPEND EARLY',
+            holdItems: [
+              'Drone Data (Battle Data) — HOLD ALL',
+              'Drone Gears / Parts — HOLD ALL',
+              'Hero EXP — HOLD ALL',
+            ],
+            phase2Title: 'PHASE 2: 23:58 SERVER TIME — FULL DUMP',
+            phase2Items: [
+              'At 23:58 ST sharp: Dump ALL saved Drone Data & Drone Gears',
+              'At 23:58 ST sharp: Dump ALL saved Hero EXP',
+              'Stay online & watch Alliance Chat for the 2-minute ambush!',
+            ],
+            footerNote:
+              'NEXT-DAY PREP: Start long building upgrades today (do NOT unwrap!) so they are ready to open on Day 2 Base Expansion.',
+          },
+          day2: {
+            title: 'Base Expansion',
+            duelPoints: '2 DUEL PTS',
+            codename: 'OPERATION: UNWRAP & GOLD LOGISTICS',
+            targetValue: '7.2M+ PTS',
+            targetSub: '9 Chests + Construction Surge',
+            timingValue: '23:55 ST',
+            timingSub: 'Secretary Buff & Gap Check',
+            phase1Title: 'PHASE 1: BUILD & LOGISTICS (00:00–23:54 ST)',
+            phase1Items: [
+              'Unwrap finished HQ & Resource building gift boxes from Day 1',
+              'Dispatch Gold UR Trade Trucks & Legendary Secret Tasks (refresh!)',
+              'Request Secretary of Development buff before popping speedups',
+              'Burn Construction Speedups on HQ, Tech Center & Barracks',
+            ],
+            holdTitle: 'STRICT HOLD — SAVE FOR LATER DAYS',
+            holdItems: [
+              'Valor Badges & Tech Speedups — HOLD for Day 3',
+              'Hero Shards, Tickets & Skill Medals — HOLD for Day 4',
+              'Survivor Recruitment Tickets — use only if short of 7.2M',
+            ],
+            phase2Title: 'PHASE 2: 23:55 ST — SCOREBOARD CLINCH',
+            phase2Items: [
+              'Check VS gap in Alliance Chat before burning extra speedups',
+              'Refresh remaining UR Trucks / Secret Tasks if duel is within 5M',
+              'Leave 1-2 finished high-power upgrades wrapped if Day 2 is locked',
+            ],
+            footerNote:
+              'NEXT-DAY PREP: Queue long Valor Badge research today and stack Radar Missions after 16:00 ST for Day 3 Age of Science.',
+          },
+          day3: {
+            title: 'Age of Science',
+            duelPoints: '2 DUEL PTS',
+            codename: 'OPERATION: VALOR BADGE ACCELERATION',
+            targetValue: '7.2M+ PTS',
+            targetSub: 'Maximize Valor per Speedup',
+            timingValue: '16:00 ST',
+            timingSub: 'Start Stacking Radar for Day 5',
+            phase1Title: 'PHASE 1: VALOR & DRONE SURGE (00:00–23:54 ST)',
+            phase1Items: [
+              'Claim pre-stacked Radar Missions from Day 1/2 transition',
+              'Research Valor Badge nodes (Alliance Duel & Special Forces)',
+              'Grab Secretary of Science buff before spending Research Speedups',
+              'Open Drone Component Chests for massive tech-day points',
+            ],
+            holdTitle: 'STRICT HOLD — GUARD HERO RESERVE',
+            holdItems: [
+              'UR / SSR Hero Shards & Recruitment Tickets — HOLD for Day 4',
+              'Hero EXP & Skill Medals — HOLD for Day 4',
+              'Drone Skill Chip Chests — save for next Week Day 1 if capped',
+            ],
+            phase2Title: 'PHASE 2: 23:55 ST — FINAL TECH BURST',
+            phase2Items: [
+              'Coordinate final Valor Badge unlocks with R4/R5 duel lead',
+              'Stop claiming new Radar dots after 16:00 ST to stack for Day 5',
+              'Finish daily 9th chest before server reset without over-spending',
+            ],
+            footerNote:
+              'NEXT-DAY PREP: Keep stacking Radar Missions and save every Hero Ticket, Shard, and Skill Medal for Day 4 Train Heroes.',
+          },
+          day4: {
+            title: 'Train Heroes',
+            duelPoints: '2 DUEL PTS',
+            codename: 'OPERATION: SQUAD POWER OVERDRIVE',
+            targetValue: '7.2M+ PTS',
+            targetSub: 'Hero Shards, Tickets & Medals',
+            timingValue: '23:55 ST',
+            timingSub: 'Reserve Shard Snipe Window',
+            phase1Title: 'PHASE 1: HERO DEPLOYMENT (00:00–23:54 ST)',
+            phase1Items: [
+              'Spend all saved Hero Recruitment Tickets & Exclusive Weapon Shards',
+              'Promote main squad with UR & SSR Hero Shards',
+              'Spend saved Hero EXP & Skill Medals on primary March 1 & 2',
+              'Run Radar Tasks only down to cap — keep excess stacked for Day 5',
+            ],
+            holdTitle: 'STRICT HOLD — SAVE FOR MOBILIZATION',
+            holdItems: [
+              'Training, Construction & Research Speedups — HOLD for Day 5',
+              'Stacked Radar Missions (keep near max bank) — HOLD for Day 5',
+              'Healing Speedups & 24h Peace Shields — HOLD for Day 6',
+            ],
+            phase2Title: 'PHASE 2: 23:55 ST — LAST-MINUTE SHARD SNIPE',
+            phase2Items: [
+              'Hold ~15% UR Shards until 23:55 ST to counter enemy push',
+              'Check Alliance Chat callout: dump reserve shards or hold for next week',
+              'Ensure Barracks are pre-cooking highest-tier troops for Day 5 reset',
+            ],
+            footerNote:
+              'NEXT-DAY PREP: Do NOT collect finished Barracks troops before reset — set up Troop Waterfall promotions for Day 5 Total Mobilization.',
+          },
+          day5: {
+            title: 'Total Mobilization',
+            duelPoints: '2 DUEL PTS',
+            codename: 'OPERATION: TROOP WATERFALL & FULL SEND',
+            targetValue: '10M+ PTS',
+            targetSub: 'Tri-Speedup + Radar Unload',
+            timingValue: '23:55 ST',
+            timingSub: 'Pre-Buster Recall & Shield Prep',
+            phase1Title: 'PHASE 1: TOTAL MOBILIZATION (00:00–23:54 ST)',
+            phase1Items: [
+              'Claim ALL stacked Radar Missions & burn Stamina on map targets',
+              'Execute Troop Waterfall: promote T5 → T7 → T9 → T10 with buff',
+              'Spend Training, Construction & Research Speedups under Secretary buffs',
+              'Unwrap finished high-level buildings & Valor techs cleanly',
+            ],
+            holdTitle: 'STRICT HOLD — ENEMY BUSTER RESERVES',
+            holdItems: [
+              'Healing Speedups — HOLD ALL for Day 6 PvP hospital clears',
+              '8h / 12h / 24h Peace Shields — SAVE for 23:55 ST activation',
+              'Do NOT leave gatherers marching past 23:50 ST reset',
+            ],
+            phase2Title: 'PHASE 2: 23:55 ST — SHIELD UP BEFORE RESET',
+            phase2Items: [
+              'Recall ALL gathering marches before 23:50 ST',
+              'Activate 24h Peace Shield BEFORE 00:00 ST Enemy Buster opens',
+              'Drop final training burst only if R4/R5 calls for Day 5 win',
+            ],
+            footerNote:
+              'NEXT-DAY PREP: Day 6 Enemy Buster awards 4 DUEL PTS! Disable Wall defense if dropping shield for hits, and verify your shield timer.',
+          },
+          day6: {
+            title: 'Enemy Buster',
+            duelPoints: '4 DUEL PTS',
+            codename: 'OPERATION: RED ZONE STRIKE & SHIELD DISCIPLINE',
+            targetValue: 'MAX PTS',
+            targetSub: '4 Duel Points — Decisive Day',
+            timingValue: '00:00 ST',
+            timingSub: 'Shields Up Before Reset!',
+            phase1Title: 'PHASE 1: STRIKE & LOGISTICS (00:00–22:59 ST)',
+            phase1Items: [
+              'Coordinate R4/R5 cross-server strike squads on unshielded enemy bases',
+              'Launch Gold UR Trade Trucks & Legendary Secret Tasks inside safe windows',
+              'Burn Healing Speedups fast during active rallies & hospital cycles',
+              'Use remaining Construction, Research & Training Speedups if duel is close',
+            ],
+            holdTitle: 'STRICT HOLD — ZERO FREE POINTS TO ENEMY',
+            holdItems: [
+              'NEVER stay unshielded offline or leave Wall defense active when raiding',
+              'NEVER leave troops on resource tiles unattended',
+              'NO solo attacks into enemy whale hives without scout + R4 callout',
+            ],
+            phase2Title: 'PHASE 2: 23:00 ST — LOCKDOWN & SUNDAY PREP',
+            phase2Items: [
+              'Return to home server, empty hospital & lock in an 8h/24h Shield',
+              'Stop claiming completed Radar dots late Saturday to stack for Day 1',
+              'Do NOT burn Drone Data, Drone Gears, or Hero EXP after 23:59 ST',
+            ],
+            footerNote:
+              'NEXT-DAY PREP: On Sunday, stack Radar Missions to cap without claiming and start long building upgrades (do NOT unwrap) for Week 2!',
+          },
+        };
+      }
+
+      function createDefaultPlaybook() {
+        return {
+          allianceTag: '[ALLY]',
+          seriesLabel: 'VS ALLIANCE DUEL',
+          aspectRatio: '4:5',
+          days: createDefaultDays(),
+        };
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function mergePlaybookWithDefaults(raw) {
+        const base = createDefaultPlaybook();
+        if (!raw || typeof raw !== 'object') return base;
+
+        base.allianceTag =
+          typeof raw.allianceTag === 'string' && raw.allianceTag.trim()
+            ? raw.allianceTag.trim()
+            : base.allianceTag;
+        base.seriesLabel =
+          typeof raw.seriesLabel === 'string' && raw.seriesLabel.trim()
+            ? raw.seriesLabel.trim()
+            : base.seriesLabel;
+        base.aspectRatio = ASPECT_CONFIG[raw.aspectRatio] ? raw.aspectRatio : base.aspectRatio;
+
+        if (raw.days && typeof raw.days === 'object') {
+          for (const key of DAY_KEYS) {
+            const incoming = raw.days[key];
+            if (!incoming || typeof incoming !== 'object') continue;
+            const d = base.days[key];
+            if (typeof incoming.title === 'string') d.title = incoming.title;
+            if (typeof incoming.duelPoints === 'string') d.duelPoints = incoming.duelPoints;
+            if (typeof incoming.codename === 'string') d.codename = incoming.codename;
+            if (typeof incoming.targetValue === 'string') d.targetValue = incoming.targetValue;
+            if (typeof incoming.targetSub === 'string') d.targetSub = incoming.targetSub;
+            if (typeof incoming.timingValue === 'string') d.timingValue = incoming.timingValue;
+            if (typeof incoming.timingSub === 'string') d.timingSub = incoming.timingSub;
+            if (typeof incoming.phase1Title === 'string') d.phase1Title = incoming.phase1Title;
+            if (Array.isArray(incoming.phase1Items)) {
+              d.phase1Items = incoming.phase1Items.map((s) => String(s ?? ''));
+            }
+            if (typeof incoming.holdTitle === 'string') d.holdTitle = incoming.holdTitle;
+            if (Array.isArray(incoming.holdItems)) {
+              d.holdItems = incoming.holdItems.map((s) => String(s ?? ''));
+            }
+            if (typeof incoming.phase2Title === 'string') d.phase2Title = incoming.phase2Title;
+            if (Array.isArray(incoming.phase2Items)) {
+              d.phase2Items = incoming.phase2Items.map((s) => String(s ?? ''));
+            }
+            if (typeof incoming.footerNote === 'string') d.footerNote = incoming.footerNote;
+          }
+        }
+        return base;
+      }
+
+      // Application State
+      const state = {
+        playbook: createDefaultPlaybook(),
+        activeDay: 'day1',
+        mobileTab: 'preview',
+        apiAvailable: false,
+        pinRequired: false,
+        sessionPin: '',
+        isDirty: false,
+        isSaving: false,
+        lastSavedAt: null,
+        syncMode: 'connecting', // 'connecting' | 'ready' | 'saved' | 'dirty' | 'local' | 'error'
+        syncErrorMsg: '',
+      };
+
+      // DOM Helpers
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function sanitizeFilenamePart(str) {
+        return (
+          String(str || 'Strategy')
+            .trim()
+            .replace(/[^a-zA-Z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '') || 'Strategy'
+        );
+      }
+
+      function getExportFilename() {
+        const theme = DAY_THEMES[state.activeDay];
+        const dayData = state.playbook.days[state.activeDay];
+        return `LastWar_VS_Day${theme.num}_${sanitizeFilenamePart(dayData.title)}.png`;
+      }
+
+      function applyDayCssVars() {
+        const theme = DAY_THEMES[state.activeDay];
+        const root = document.documentElement;
+        root.style.setProperty('--day-accent', theme.accent);
+        root.style.setProperty('--day-accent-bright', theme.bright);
+        root.style.setProperty('--day-accent-rgb', theme.accentRgb);
+        root.style.setProperty('--day-bright-rgb', theme.brightRgb);
+      }
+
+      // Toast Notification System (no browser alert/confirm)
+      function showToast(message, type = 'info', action = null) {
+        const container = $('toast-container');
+        const el = document.createElement('div');
+        const palette = {
+          success: 'border-emerald-500/50 bg-emerald-950/95 text-emerald-100',
+          error: 'border-red-500/50 bg-red-950/95 text-red-100',
+          warn: 'border-amber-500/50 bg-amber-950/95 text-amber-100',
+          info: 'border-slate-700 bg-slate-900/95 text-slate-100',
+        }[type] || 'border-slate-700 bg-slate-900/95 text-slate-100';
+
+        el.className = `pointer-events-auto rounded-lg border px-3.5 py-2.5 shadow-2xl text-xs font-medium flex items-center justify-between gap-3 backdrop-blur-md transition-all duration-200 ${palette}`;
+
+        const msgSpan = document.createElement('span');
+        msgSpan.textContent = message;
+        el.appendChild(msgSpan);
+
+        if (action && typeof action.onClick === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-bold uppercase tracking-wider text-[10px] shrink-0 cursor-pointer';
+          btn.textContent = action.label || 'Undo';
+          btn.addEventListener('click', () => {
+            action.onClick();
+            el.remove();
+          });
+          el.appendChild(btn);
+        }
+
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, action ? 5500 : 3400);
+      }
+
+      // Sync Pill Renderer
+      function renderSyncPill() {
+        const pill = $('sync-status-pill');
+        const dot = $('sync-dot');
+        const text = $('sync-text');
+        const pinBadge = $('sync-pin-badge');
+        const saveLabel = $('btn-save-label');
+
+        if (state.pinRequired) {
+          pinBadge.classList.remove('hidden');
+          pinBadge.classList.add('inline-flex');
+        } else {
+          pinBadge.classList.add('hidden');
+          pinBadge.classList.remove('inline-flex');
+        }
+
+        saveLabel.textContent = state.isSaving ? 'Saving…' : 'Save to Site';
+        $('btn-save-site').disabled = state.isSaving;
+
+        dot.className = 'w-2 h-2 rounded-full';
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono border transition-colors';
+
+        if (state.syncMode === 'connecting') {
+          dot.classList.add('bg-amber-400', 'animate-pulse');
+          pill.classList.add('border-slate-700', 'bg-slate-900/90', 'text-slate-300');
+          text.textContent = 'Connecting…';
+        } else if (state.isSaving) {
+          dot.classList.add('bg-cyan-400', 'animate-pulse');
+          pill.classList.add('border-cyan-500/40', 'bg-cyan-950/60', 'text-cyan-200');
+          text.textContent = 'Syncing to Blobs…';
+        } else if (state.syncMode === 'error') {
+          dot.classList.add('bg-red-400');
+          pill.classList.add('border-red-500/50', 'bg-red-950/60', 'text-red-200');
+          text.textContent = state.syncErrorMsg || 'Sync Error';
+        } else if (state.isDirty) {
+          dot.classList.add('bg-amber-400');
+          pill.classList.add('border-amber-500/45', 'bg-amber-950/50', 'text-amber-200');
+          text.textContent = state.apiAvailable ? 'Unsaved Changes' : 'Unsaved (Local)';
+        } else if (!state.apiAvailable) {
+          dot.classList.add('bg-sky-400');
+          pill.classList.add('border-sky-500/35', 'bg-slate-900/90', 'text-sky-200');
+          text.textContent = 'Local Storage Mode';
+        } else if (state.lastSavedAt) {
+          const dt = new Date(state.lastSavedAt);
+          const timeStr = isNaN(dt.getTime())
+            ? 'Synced'
+            : dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          dot.classList.add('bg-emerald-400');
+          pill.classList.add('border-emerald-500/40', 'bg-emerald-950/50', 'text-emerald-200');
+          text.textContent = `Live • Saved ${timeStr}`;
+        } else {
+          dot.classList.add('bg-emerald-400');
+          pill.classList.add('border-emerald-500/40', 'bg-emerald-950/50', 'text-emerald-200');
+          text.textContent = 'Live • Ready';
+        }
+      }
+
+      // Inline SVG Background Motifs for HUD Preview
+      function getMotifSvg(theme, w, h) {
+        const stroke = `rgba(${theme.brightRgb}, 0.11)`;
+        const strokeStrong = `rgba(${theme.brightRgb}, 0.20)`;
+        if (theme.motif === 'radar') {
+          const cx = w - 190;
+          const cy = 190;
+          return `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+              <defs>
+                <radialGradient id="radar-sweep" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(${theme.brightRgb}, 0.16)" />
+                  <stop offset="100%" stop-color="rgba(${theme.brightRgb}, 0)" />
+                </radialGradient>
+              </defs>
+              <circle cx="${cx}" cy="${cy}" r="140" fill="none" stroke="${strokeStrong}" stroke-width="1.5" />
+              <circle cx="${cx}" cy="${cy}" r="260" fill="none" stroke="${stroke}" stroke-width="1.5" />
+              <circle cx="${cx}" cy="${cy}" r="380" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="10 10" />
+              <circle cx="${cx}" cy="${cy}" r="520" fill="none" stroke="${stroke}" stroke-width="1" />
+              <line x1="${cx - 560}" y1="${cy}" x2="${cx + 560}" y2="${cy}" stroke="${stroke}" stroke-width="1" />
+              <line x1="${cx}" y1="${cy - 560}" x2="${cx}" y2="${cy + 560}" stroke="${stroke}" stroke-width="1" />
+              <path d="M ${cx} ${cy} L ${cx - 460} ${cy - 220} A 510 510 0 0 1 ${cx - 120} ${cy - 495} Z" fill="url(#radar-sweep)" />
+            </svg>`;
+        }
+        if (theme.motif === 'blueprint') {
+          const lines = [];
+          for (let x = 60; x < w; x += 64) {
+            lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="${stroke}" stroke-width="1" />`);
+          }
+          for (let y = 60; y < h; y += 64) {
+            lines.push(`<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="${stroke}" stroke-width="1" />`);
+          }
+          return `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+              ${lines.join('')}
+              <rect x="60" y="60" width="${w - 120}" height="${h - 120}" fill="none" stroke="${strokeStrong}" stroke-width="1.5" stroke-dasharray="12 8" />
+            </svg>`;
+        }
+        if (theme.motif === 'circuit') {
+          return `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+              <g fill="none" stroke="${strokeStrong}" stroke-width="2">
+                <path d="M 40 220 H 220 L 280 280 H 540" />
+                <path d="M ${w - 40} 180 H ${w - 280} L ${w - 350} 250 H ${w - 580}" />
+                <path d="M 40 ${h - 240} H 260 L 320 ${h - 300} H 620" />
+                <path d="M ${w - 40} ${h - 190} H ${w - 240} L ${w - 310} ${h - 260} H ${w - 520}" />
+              </g>
+              <g fill="rgba(${theme.brightRgb}, 0.24)">
+                <circle cx="540" cy="280" r="6" />
+                <circle cx="${w - 580}" cy="250" r="6" />
+                <circle cx="620" cy="${h - 300}" r="6" />
+                <circle cx="${w - 520}" cy="${h - 260}" r="6" />
+              </g>
+            </svg>`;
+        }
+        if (theme.motif === 'starburst') {
+          const cx = w - 180;
+          const cy = 190;
+          const rays = [];
+          for (let i = 0; i < 16; i++) {
+            const ang = (i * Math.PI * 2) / 16;
+            const x2 = cx + Math.cos(ang) * 900;
+            const y2 = cy + Math.sin(ang) * 900;
+            rays.push(`<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="1.5" />`);
+          }
+          return `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+              ${rays.join('')}
+              <circle cx="${cx}" cy="${cy}" r="180" fill="none" stroke="${strokeStrong}" stroke-width="1.5" />
+            </svg>`;
+        }
+        if (theme.motif === 'chevrons') {
+          const chevrons = [];
+          for (let y = 140; y < h; y += 160) {
+            chevrons.push(`<polyline points="90,${y + 70} ${w / 2},${y} ${w - 90},${y + 70}" fill="none" stroke="${stroke}" stroke-width="3" />`);
+          }
+          return `
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+              ${chevrons.join('')}
+            </svg>`;
+        }
+        // hazard stripes for Day 6
+        const stripes = [];
+        for (let x = -h; x < w + h; x += 84) {
+          stripes.push(`<line x1="${x}" y1="0" x2="${x + h}" y2="${h}" stroke="${stroke}" stroke-width="18" />`);
+        }
+        return `
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" opacity="0.6">
+            ${stripes.join('')}
+          </svg>`;
+      }
+
+      // Day-Specific Inline SVG Emblems
+      function getEmblemSvg(theme) {
+        const c = theme.bright;
+        if (theme.emblem === 'radar') {
+          return `
+            <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none">
+              <circle cx="32" cy="32" r="24" stroke="${c}" stroke-width="2.5" stroke-opacity="0.35" />
+              <circle cx="32" cy="32" r="15" stroke="${c}" stroke-width="2" stroke-opacity="0.6" />
+              <path d="M18 46 L32 32 L50 18" stroke="${c}" stroke-width="3" stroke-linecap="round" />
+              <path d="M20 20 A18 18 0 0 1 46 22" stroke="${c}" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="32" cy="32" r="4" fill="${c}" />
+              <circle cx="44" cy="22" r="3" fill="#ffffff" />
+            </svg>`;
+        }
+        if (theme.emblem === 'fortress') {
+          return `
+            <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none">
+              <path d="M12 52 V24 H18 V16 H25 V24 H39 V16 H46 V24 H52 V52 Z" stroke="${c}" stroke-width="3" stroke-linejoin="round" fill="rgba(${theme.accentRgb},0.16)" />
+              <path d="M26 52 V38 A6 6 0 0 1 38 38 V52" stroke="${c}" stroke-width="2.5" />
+              <path d="M22 16 V11 M32 16 V9 M42 16 V11" stroke="${c}" stroke-width="2.5" stroke-linecap="round" />
+            </svg>`;
+        }
+        if (theme.emblem === 'atom') {
+          return `
+            <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none">
+              <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(30 32 32)" stroke="${c}" stroke-width="2.5" />
+              <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-30 32 32)" stroke="${c}" stroke-width="2.5" />
+              <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(90 32 32)" stroke="${c}" stroke-width="2.5" stroke-opacity="0.7" />
+              <circle cx="32" cy="32" r="5" fill="${c}" />
+            </svg>`;
+        }
+        if (theme.emblem === 'shieldStar') {
+          return `
+            <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none">
+              <path d="M32 8 L52 15 V31 C52 44 43 52 32 56 C21 52 12 44 12 31 V15 Z" stroke="${c}" stroke-width="3" stroke-linejoin="round" fill="rgba(${theme.accentRgb},0.16)" />
+              <polygon points="32,19 35.6,27.2 44.5,28 37.8,33.9 39.8,42.5 32,37.8 24.2,42.5 26.2,33.9 19.5,28 28.4,27.2" fill="${c}" />
+            </svg>`;
+        }
+        if (theme.emblem === 'chevrons') {
+          return `
+            <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none">
+              <polyline points="14,48 32,33 50,48" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55" />
+              <polyline points="14,36 32,21 50,36" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8" />
+              <polyline points="14,24 32,9 50,24" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>`;
+        }
+        return `
+          <svg viewBox="0 0 64 64" class="w-16 h-16" fill="none">
+            <circle cx="32" cy="32" r="20" stroke="${c}" stroke-width="3" />
+            <circle cx="32" cy="32" r="10" stroke="${c}" stroke-width="2" stroke-opacity="0.7" />
+            <line x1="32" y1="6" x2="32" y2="18" stroke="${c}" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="32" y1="46" x2="32" y2="58" stroke="${c}" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="6" y1="32" x2="18" y2="32" stroke="${c}" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="46" y1="32" x2="58" y2="32" stroke="${c}" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="32" cy="32" r="3.5" fill="${c}" />
+          </svg>`;
+      }
+
+      // Render Day Tabs + Aspect Switcher
+      function renderTopControls() {
+        const dayContainer = $('day-selector');
+        dayContainer.innerHTML = DAY_KEYS.map((key) => {
+          const t = DAY_THEMES[key];
+          const d = state.playbook.days[key];
+          const active = key === state.activeDay;
+          return `
+            <button type="button"
+                    data-day-key="${key}"
+                    data-active="${active}"
+                    class="day-tab-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/70 hover:bg-slate-800/80 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color: ${t.bright};">
+                  DAY ${t.num}
+                </span>
+                <span class="font-mono text-[9px] text-slate-400">${escapeHtml(d.duelPoints)}</span>
+              </div>
+              <div class="font-display text-sm font-bold uppercase tracking-wide text-slate-100 truncate">
+                ${escapeHtml(d.title)}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.aspect-btn').forEach((btn) => {
+          const active = btn.dataset.aspect === state.playbook.aspectRatio;
+          btn.className = active
+            ? 'aspect-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition cursor-pointer bg-slate-800 text-white border border-slate-600'
+            : 'aspect-btn px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent';
+        });
+
+        const aspect = ASPECT_CONFIG[state.playbook.aspectRatio];
+        $('preview-dims-label').textContent = aspect.label;
+        $('preview-filename-hint').textContent = getExportFilename();
+      }
+
+      // Render Live DOM Infographic Preview
+      function renderInfographicPreview() {
+        const theme = DAY_THEMES[state.activeDay];
+        const pb = state.playbook;
+        const d = pb.days[state.activeDay];
+        const aspect = ASPECT_CONFIG[pb.aspectRatio];
+        const isWide = pb.aspectRatio === '16:9';
+        const isSquare = pb.aspectRatio === '1:1';
+
+        const card = $('hud-card');
+        card.style.width = `${aspect.width}px`;
+        card.style.height = `${aspect.height}px`;
+
+        const padX = isWide ? 56 : 52;
+        const padY = isWide ? 36 : 46;
+        const gapSize = isWide ? 14 : isSquare ? 16 : 22;
+        const heroTitleSize = isWide ? '56px' : isSquare ? '62px' : '68px';
+        const kpiValSize = isWide ? '40px' : isSquare ? '44px' : '48px';
+        const bulletTextSize = isWide ? '19px' : isSquare ? '20px' : '22px';
+        const phase2GridCols = isWide && d.phase2Items.length >= 2 ? 'grid-cols-3' : 'grid-cols-1';
+
+        const phase1Html = d.phase1Items
+          .filter((item) => item.trim().length > 0)
+          .map(
+            (item) => `
+            <li class="flex items-start gap-3 leading-snug">
+              <span class="font-mono font-bold shrink-0 mt-0.5" style="color: ${theme.bright};">▸</span>
+              <span class="text-slate-100 font-medium">${escapeHtml(item)}</span>
+            </li>`,
+          )
+          .join('');
+
+        const holdHtml = d.holdItems
+          .filter((item) => item.trim().length > 0)
+          .map(
+            (item) => `
+            <li class="flex items-start gap-3 leading-snug">
+              <span class="font-mono font-bold shrink-0 mt-0.5 text-red-400">✕</span>
+              <span class="text-red-50 font-semibold">${escapeHtml(item)}</span>
+            </li>`,
+          )
+          .join('');
+
+        const phase2Html = d.phase2Items
+          .filter((item) => item.trim().length > 0)
+          .map(
+            (item, idx) => `
+            <div class="flex items-start gap-3 rounded-lg bg-black/35 border border-white/10 px-4 py-2.5">
+              <span class="font-mono font-bold text-sm px-2 py-0.5 rounded shrink-0 mt-0.5"
+                    style="background: rgba(${theme.accentRgb}, 0.24); color: ${theme.bright}; border: 1px solid rgba(${theme.brightRgb}, 0.45);">
+                0${idx + 1}
+              </span>
+              <span class="text-white font-semibold leading-snug">${escapeHtml(item)}</span>
+            </div>`,
+          )
+          .join('');
+
+        card.innerHTML = `
+          ${getMotifSvg(theme, aspect.width, aspect.height)}
+          <div class="hud-glow-top"></div>
+          <div class="hud-scanlines"></div>
+          <div class="hud-inner-frame"></div>
+          <div class="hud-bracket hud-bracket--tl"></div>
+          <div class="hud-bracket hud-bracket--tr"></div>
+          <div class="hud-bracket hud-bracket--bl"></div>
+          <div class="hud-bracket hud-bracket--br"></div>
+
+          <div id="hud-content" class="relative z-10 h-full flex flex-col" style="padding: ${padY}px ${padX}px; gap: ${gapSize}px;">
+            <!-- 1. TOP META STRIP -->
+            <div class="flex items-center justify-between gap-4 pb-3 border-b border-slate-700/70 shrink-0">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <span class="font-mono font-bold text-lg px-3.5 py-1 rounded tracking-wider shrink-0"
+                      style="background: rgba(${theme.accentRgb}, 0.20); color: ${theme.bright}; border: 1.5px solid rgba(${theme.brightRgb}, 0.6);">
+                  ${escapeHtml(pb.allianceTag)}
+                </span>
+                <span class="font-mono font-bold text-base uppercase tracking-[0.22em] text-slate-300 truncate">
+                  ${escapeHtml(pb.seriesLabel)} • DAY ${theme.num} OF 6
+                </span>
+              </div>
+              <span class="font-mono font-bold text-base px-4 py-1 rounded-full uppercase tracking-widest shrink-0"
+                    style="background: ${theme.bright}; color: #050911;">
+                ${escapeHtml(d.duelPoints)}
+              </span>
+            </div>
+
+            <!-- 2. HERO TITLE BANNER -->
+            <div class="flex items-center justify-between gap-6 shrink-0">
+              <div class="min-w-0 flex-1">
+                <div class="font-mono font-bold uppercase tracking-[0.2em] text-sm mb-1.5 truncate"
+                     style="color: ${theme.bright};">
+                  // ${escapeHtml(d.codename)}
+                </div>
+                <div class="font-display font-extrabold uppercase tracking-wide text-white leading-[0.95]"
+                     style="font-size: ${heroTitleSize};">
+                  DAY ${theme.num}: ${escapeHtml(d.title)}
+                </div>
+              </div>
+              <div class="hud-emblem-frame w-24 h-24 flex items-center justify-center shrink-0">
+                ${getEmblemSvg(theme)}
+              </div>
+            </div>
+
+            <!-- 3. 2-UP KPI CALLOUT BAR -->
+            <div class="grid grid-cols-2 gap-4 shrink-0">
+              <div class="rounded-lg bg-slate-900/90 border border-slate-700/80 px-5 py-3.5 flex items-center justify-between gap-3"
+                   style="border-left: 5px solid ${theme.bright};">
+                <div class="min-w-0">
+                  <div class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-400">ALLIANCE TARGET</div>
+                  <div class="font-display font-extrabold uppercase tracking-wide text-white leading-none mt-1"
+                       style="font-size: ${kpiValSize}; color: ${theme.bright};">
+                    ${escapeHtml(d.targetValue)}
+                  </div>
+                  <div class="text-sm font-medium text-slate-300 mt-1 truncate">${escapeHtml(d.targetSub)}</div>
+                </div>
+              </div>
+              <div class="rounded-lg bg-slate-900/90 border border-slate-700/80 px-5 py-3.5 flex items-center justify-between gap-3"
+                   style="border-left: 5px solid #f59e0b;">
+                <div class="min-w-0">
+                  <div class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-400">CRITICAL TIMING</div>
+                  <div class="font-display font-extrabold uppercase tracking-wide text-amber-300 leading-none mt-1"
+                       style="font-size: ${kpiValSize};">
+                    ${escapeHtml(d.timingValue)}
+                  </div>
+                  <div class="text-sm font-medium text-slate-300 mt-1 truncate">${escapeHtml(d.timingSub)}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. MAIN STRATEGY SPLIT -->
+            <div class="grid grid-cols-12 gap-4 flex-1 min-h-0">
+              <!-- Left: Phase 1 / Use & Push -->
+              <div class="col-span-7 hud-card-accent rounded-lg flex flex-col overflow-hidden">
+                <div class="px-5 py-3 border-b flex items-center justify-between gap-2 shrink-0"
+                     style="background: rgba(${theme.accentRgb}, 0.16); border-color: rgba(${theme.accentRgb}, 0.35);">
+                  <span class="font-display font-bold uppercase tracking-wider text-xl text-white">
+                    ${escapeHtml(d.phase1Title)}
+                  </span>
+                  <span class="font-mono text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded"
+                        style="background: rgba(${theme.accentRgb}, 0.22); color: ${theme.bright};">
+                    USE &amp; PUSH
+                  </span>
+                </div>
+                <ul class="p-5 space-y-3 flex-1" style="font-size: ${bulletTextSize};">
+                  ${phase1Html || '<li class="text-slate-500 italic">No Phase 1 directives added.</li>'}
+                </ul>
+              </div>
+
+              <!-- Right: Strict Hold -->
+              <div class="col-span-5 hud-card-hold rounded-lg flex flex-col overflow-hidden">
+                <div class="px-5 py-3 border-b border-red-500/40 bg-red-950/75 flex items-center justify-between gap-2 shrink-0">
+                  <span class="font-display font-bold uppercase tracking-wider text-xl text-red-100">
+                    ${escapeHtml(d.holdTitle)}
+                  </span>
+                  <span class="font-mono text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-red-500/25 text-red-300 border border-red-500/40 shrink-0">
+                    HOLD
+                  </span>
+                </div>
+                <ul class="p-5 space-y-3 flex-1" style="font-size: ${bulletTextSize};">
+                  ${holdHtml || '<li class="text-slate-500 italic">No hold alerts added.</li>'}
+                </ul>
+              </div>
+            </div>
+
+            <!-- 5. FULL-WIDTH HIGHLIGHTED EXECUTION BANNER: PHASE 2 -->
+            <div class="hud-banner-phase2 rounded-lg p-4 shrink-0">
+              <div class="flex items-center justify-between gap-3 mb-2.5">
+                <span class="font-display font-extrabold uppercase tracking-wider text-2xl" style="color: ${theme.bright};">
+                  ⚡ ${escapeHtml(d.phase2Title)}
+                </span>
+                <span class="font-mono text-xs font-bold uppercase tracking-widest px-2.5 py-0.5 rounded"
+                      style="background: ${theme.bright}; color: #050911;">
+                  TIMED EXECUTION
+                </span>
+              </div>
+              <div class="grid ${phase2GridCols} gap-2.5" style="font-size: ${isWide ? '17px' : '19px'};">
+                ${phase2Html || '<div class="text-slate-400 text-sm italic">No timed actions configured.</div>'}
+              </div>
+            </div>
+
+            <!-- 6. FOOTER STRIP -->
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-5 shrink-0">
+              <p class="text-slate-300 font-medium leading-snug" style="font-size: ${isWide ? '17px' : '18px'};">
+                ${escapeHtml(d.footerNote)}
+              </p>
+              <span class="font-mono font-bold text-base uppercase tracking-widest px-3.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-slate-200 shrink-0">
+                ${escapeHtml(pb.allianceTag)} // ${theme.shortCode}
+              </span>
+            </div>
+          </div>
+        `;
+
+        fitHudToFrame(card);
+        fitPreviewStage();
+      }
+
+      // Prevent vertical overflow in DOM preview if user adds many custom bullets
+      function fitHudToFrame(card) {
+        const content = card.querySelector('#hud-content');
+        if (!content) return;
+        content.style.zoom = '1';
+        const availH = card.clientHeight;
+        const neededH = content.scrollHeight;
+        if (neededH > availH && availH > 0) {
+          const zoom = Math.max(0.62, (availH - 8) / neededH);
+          content.style.zoom = zoom.toFixed(3);
+        }
+      }
+
+      // Scale virtual infographic card cleanly inside preview stage
+      function fitPreviewStage() {
+        const stage = $('preview-stage');
+        const box = $('stage-box');
+        const card = $('hud-card');
+        if (!stage || !box || !card) return;
+
+        const aspect = ASPECT_CONFIG[state.playbook.aspectRatio];
+        const styles = getComputedStyle(stage);
+        const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+        const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+        const availW = Math.max(240, stage.clientWidth - padX);
+        const availH = Math.max(240, stage.clientHeight - padY);
+
+        const scale = Math.min(availW / aspect.width, availH / aspect.height, 1);
+        box.style.width = `${Math.floor(aspect.width * scale)}px`;
+        box.style.height = `${Math.floor(aspect.height * scale)}px`;
+        card.style.transform = `scale(${scale})`;
+      }
+
+      // Render Editor Panel Controls (only called on day switch, reset, load, or list mutation)
+      function renderEditorFields() {
+        const pb = state.playbook;
+        const d = pb.days[state.activeDay];
+        const theme = DAY_THEMES[state.activeDay];
+
+        $('editor-heading').textContent = `Day ${theme.num}: ${d.title} Editor`;
+        $('ed-alliance-tag').value = pb.allianceTag;
+        $('ed-series-label').value = pb.seriesLabel;
+        $('ed-day-title').value = d.title;
+        $('ed-duel-points').value = d.duelPoints;
+        $('ed-codename').value = d.codename;
+        $('ed-target-value').value = d.targetValue;
+        $('ed-target-sub').value = d.targetSub;
+        $('ed-timing-value').value = d.timingValue;
+        $('ed-timing-sub').value = d.timingSub;
+        $('ed-phase1-title').value = d.phase1Title;
+        $('ed-hold-title').value = d.holdTitle;
+        $('ed-phase2-title').value = d.phase2Title;
+        $('ed-footer-note').value = d.footerNote;
+
+        renderDynamicList('phase1Items', 'list-phase1Items');
+        renderDynamicList('holdItems', 'list-holdItems');
+        renderDynamicList('phase2Items', 'list-phase2Items');
+        refreshIcons();
+      }
+
+      function renderDynamicList(listKey, containerId) {
+        const container = $(containerId);
+        const items = state.playbook.days[state.activeDay][listKey];
+        container.innerHTML = '';
+
+        items.forEach((val, index) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1.5';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = val;
+          input.maxLength = 140;
+          input.className = 'studio-input text-xs py-1.5';
+          input.placeholder = 'Enter directive…';
+          input.addEventListener('input', (e) => {
+            state.playbook.days[state.activeDay][listKey][index] = e.target.value;
+            markDirtyAndRenderPreview();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className =
+            'p-1.5 rounded-lg bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-800 hover:border-red-800/70 transition shrink-0 cursor-pointer';
+          delBtn.title = 'Delete item';
+          delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+          delBtn.addEventListener('click', () => {
+            state.playbook.days[state.activeDay][listKey].splice(index, 1);
+            markDirty();
+            renderDynamicList(listKey, containerId);
+            renderInfographicPreview();
+            refreshIcons();
+          });
+
+          row.appendChild(input);
+          row.appendChild(delBtn);
+          container.appendChild(row);
+        });
+      }
+
+      function markDirty() {
+        state.isDirty = true;
+        if (state.syncMode === 'error') {
+          state.syncMode = state.apiAvailable ? 'dirty' : 'local';
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.playbook));
+        } catch {
+          // ignore localStorage quota errors
+        }
+        renderSyncPill();
+      }
+
+      function markDirtyAndRenderPreview() {
+        markDirty();
+        renderTopControls();
+        renderInfographicPreview();
+      }
+
+      function switchDay(dayKey) {
+        if (!DAY_THEMES[dayKey]) return;
+        state.activeDay = dayKey;
+        applyDayCssVars();
+        renderTopControls();
+        renderEditorFields();
+        renderInfographicPreview();
+      }
+
+      // Mobile Tab Switching
+      function setMobileTab(tab) {
+        state.mobileTab = tab;
+        const previewPane = $('pane-preview');
+        const editPane = $('pane-edit');
+        const btnPrev = $('tab-preview');
+        const btnEdit = $('tab-edit');
+
+        if (tab === 'preview') {
+          previewPane.classList.remove('hidden');
+          editPane.classList.add('hidden');
+          editPane.classList.remove('block');
+          btnPrev.className = 'px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer bg-slate-800 text-white';
+          btnEdit.className = 'px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer text-slate-400';
+          requestAnimationFrame(fitPreviewStage);
+        } else {
+          previewPane.classList.add('hidden');
+          editPane.classList.remove('hidden');
+          editPane.classList.add('block');
+          btnEdit.className = 'px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer bg-slate-800 text-white';
+          btnPrev.className = 'px-3 py-1 rounded-md text-xs font-semibold transition cursor-pointer text-slate-400';
+        }
+      }
+
+      // API Sync: Load on Startup
+      async function loadFromSite() {
+        state.syncMode = 'connecting';
+        renderSyncPill();
+
+        try {
+          const res = await fetch('/api/playbook', {
+            method: 'GET',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+          });
+
+          const contentType = res.headers.get('content-type') || '';
+          if (!res.ok || !contentType.includes('application/json')) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const json = await res.json();
+          if (!json || json.ok !== true) {
+            throw new Error(json?.error || 'Invalid API response');
+          }
+
+          state.apiAvailable = true;
+          state.pinRequired = Boolean(json.pinRequired);
+
+          if (json.data && json.data.days && json.data.days.day1) {
+            state.playbook = mergePlaybookWithDefaults(json.data);
+            state.lastSavedAt = json.data.updatedAt || null;
+            state.isDirty = false;
+            state.syncMode = 'saved';
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state.playbook));
+            } catch {}
+          } else {
+            state.playbook = createDefaultPlaybook();
+            state.lastSavedAt = null;
+            state.isDirty = false;
+            state.syncMode = 'ready';
+          }
+        } catch {
+          // Local offline / static fallback via localStorage
+          state.apiAvailable = false;
+          state.pinRequired = false;
+          state.syncMode = 'local';
+          try {
+            const localRaw = localStorage.getItem(STORAGE_KEY);
+            if (localRaw) {
+              state.playbook = mergePlaybookWithDefaults(JSON.parse(localRaw));
+            }
+          } catch {
+            // keep defaults
+          }
+        }
+
+        applyDayCssVars();
+        renderTopControls();
+        renderEditorFields();
+        renderInfographicPreview();
+        renderSyncPill();
+      }
+
+      // PIN Modal Control
+      function openPinModal(errorMessage = '') {
+        const modal = $('pin-modal');
+        const input = $('pin-input');
+        const err = $('pin-error');
+        modal.classList.remove('hidden');
+        input.value = '';
+        if (errorMessage) {
+          err.textContent = errorMessage;
+          err.classList.remove('hidden');
+        } else {
+          err.classList.add('hidden');
+        }
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function closePinModal() {
+        $('pin-modal').classList.add('hidden');
+      }
+
+      // Persist Playbook via POST /api/playbook
+      async function saveToSite(pinOverride = null) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.playbook));
+        } catch {}
+
+        if (!state.apiAvailable) {
+          state.isDirty = false;
+          renderSyncPill();
+          showToast('Saved locally in browser storage (live Netlify API unavailable here).', 'warn');
+          return;
+        }
+
+        const activePin = pinOverride !== null ? pinOverride : state.sessionPin;
+        if (state.pinRequired && !activePin) {
+          openPinModal();
+          return;
+        }
+
+        state.isSaving = true;
+        renderSyncPill();
+
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (activePin) {
+            headers['x-editor-pin'] = activePin;
+          }
+
+          const res = await fetch('/api/playbook', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(state.playbook),
+          });
+
+          const json = await res.json().catch(() => ({}));
+
+          if (res.status === 401) {
+            state.pinRequired = true;
+            state.sessionPin = '';
+            state.isSaving = false;
+            renderSyncPill();
+            openPinModal(json.error || 'Invalid Editor PIN. Please verify with R4/R5.');
+            return;
+          }
+
+          if (!res.ok || !json.ok) {
+            throw new Error(json.error || `Save failed (HTTP ${res.status})`);
+          }
+
+          if (activePin) {
+            state.sessionPin = activePin;
+          }
+          closePinModal();
+          state.lastSavedAt = json.updatedAt || new Date().toISOString();
+          state.isDirty = false;
+          state.syncMode = 'saved';
+          state.isSaving = false;
+          renderSyncPill();
+          showToast('Playbook saved to live site (Netlify Blobs)!', 'success');
+        } catch (err) {
+          state.isSaving = false;
+          state.syncMode = 'error';
+          state.syncErrorMsg = 'Save Failed';
+          renderSyncPill();
+          showToast(err.message || 'Failed to save playbook.', 'error');
+        }
+      }
+
+      // Discord Markdown Exporter
+      async function copyDiscordMarkdown() {
+        const theme = DAY_THEMES[state.activeDay];
+        const pb = state.playbook;
+        const d = pb.days[state.activeDay];
+
+        const lines = [
+          `**${pb.allianceTag} ${pb.seriesLabel} — DAY ${theme.num}: ${d.title.toUpperCase()} (${d.duelPoints})**`,
+          `\`${d.codename}\``,
+          `🎯 **Target:** ${d.targetValue} *(${d.targetSub})*`,
+          `⏰ **Critical Timing:** ${d.timingValue} *(${d.timingSub})*`,
+          '',
+          `✅ **${d.phase1Title}**`,
+          ...d.phase1Items.filter((x) => x.trim()).map((x) => `• ${x}`),
+          '',
+          `🛑 **${d.holdTitle}**`,
+          ...d.holdItems.filter((x) => x.trim()).map((x) => `• ❌ ${x}`),
+          '',
+          `⚡ **${d.phase2Title}**`,
+          ...d.phase2Items.filter((x) => x.trim()).map((x) => `• **${x}**`),
+          '',
+          `> 📌 ${d.footerNote}`,
+        ];
+
+        const text = lines.join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied Day ${theme.num} Discord briefing to clipboard!`, 'success');
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(`Copied Day ${theme.num} Discord briefing to clipboard!`, 'success');
+        }
+      }
+
+      // Backup & Restore JSON
+      function backupJson() {
+        const payload = {
+          ...state.playbook,
+          exportedAt: new Date().toISOString(),
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `LastWar_VS_Playbook_${sanitizeFilenamePart(state.playbook.allianceTag)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported 6-day playbook JSON backup.', 'success');
+      }
+
+      function handleJsonFileLoad(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (!parsed || typeof parsed !== 'object' || !parsed.days || !parsed.days.day1) {
+              throw new Error('Missing days.day1 in JSON file.');
+            }
+            const previous = clone(state.playbook);
+            state.playbook = mergePlaybookWithDefaults(parsed);
+            markDirty();
+            applyDayCssVars();
+            renderTopControls();
+            renderEditorFields();
+            renderInfographicPreview();
+            showToast('Loaded playbook JSON backup.', 'success', {
+              label: 'Undo',
+              onClick: () => {
+                state.playbook = previous;
+                markDirty();
+                applyDayCssVars();
+                renderTopControls();
+                renderEditorFields();
+                renderInfographicPreview();
+              },
+            });
+          } catch (err) {
+            showToast(`Invalid JSON backup: ${err.message}`, 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================================
+      // HIGH-RES OFFSCREEN HTML5 <canvas> PNG EXPORTER
+      // =========================================================================
+
+      function wrapLines(ctx, text, maxWidth) {
+        const clean = String(text || '').trim();
+        if (!clean) return [];
+        const paragraphs = clean.split(/\n+/);
+        const lines = [];
+        for (const para of paragraphs) {
+          const words = para.split(/\s+/);
+          let line = '';
+          for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width <= maxWidth) {
+              line = test;
+            } else {
+              if (line) lines.push(line);
+              // Break overly long single tokens if needed
+              if (ctx.measureText(word).width > maxWidth) {
+                let chunk = '';
+                for (const ch of word) {
+                  if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                    lines.push(chunk);
+                    chunk = ch;
+                  } else {
+                    chunk += ch;
+                  }
+                }
+                line = chunk;
+              } else {
+                line = word;
+              }
+            }
+          }
+          if (line) lines.push(line);
+        }
+        return lines;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function drawChamferedOctagon(ctx, x, y, w, h, cut) {
+        ctx.beginPath();
+        ctx.moveTo(x + cut, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h - cut);
+        ctx.lineTo(x + w - cut, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.lineTo(x, y + cut);
+        ctx.closePath();
+      }
+
+      function drawCanvasMotif(ctx, theme, w, h) {
+        ctx.save();
+        const stroke = `rgba(${theme.brightRgb}, 0.11)`;
+        const strokeStrong = `rgba(${theme.brightRgb}, 0.20)`;
+
+        if (theme.motif === 'radar') {
+          const cx = w - 190;
+          const cy = 190;
+          for (const [r, dash] of [[140, []], [260, []], [380, [10, 10]], [520, []]]) {
+            ctx.beginPath();
+            ctx.setLineDash(dash);
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = r === 140 ? strokeStrong : stroke;
+            ctx.lineWidth = r === 520 ? 1 : 1.5;
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - 560, cy);
+          ctx.lineTo(cx + 560, cy);
+          ctx.moveTo(cx, cy - 560);
+          ctx.lineTo(cx, cy + 560);
+          ctx.stroke();
+
+          const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 510);
+          grad.addColorStop(0, `rgba(${theme.brightRgb}, 0.17)`);
+          grad.addColorStop(1, `rgba(${theme.brightRgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, 510, -Math.PI * 0.85, -Math.PI * 0.57);
+          ctx.closePath();
+          ctx.fill();
+        } else if (theme.motif === 'blueprint') {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1;
+          for (let x = 60; x < w; x += 64) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 60; y < h; y += 64) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+          ctx.setLineDash([12, 8]);
+          ctx.strokeStyle = strokeStrong;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(60, 60, w - 120, h - 120);
+          ctx.setLineDash([]);
+        } else if (theme.motif === 'circuit') {
+          ctx.strokeStyle = strokeStrong;
+          ctx.lineWidth = 2;
+          const traces = [
+            [[40, 220], [220, 220], [280, 280], [540, 280]],
+            [[w - 40, 180], [w - 280, 180], [w - 350, 250], [w - 580, 250]],
+            [[40, h - 240], [260, h - 240], [320, h - 300], [620, h - 300]],
+            [[w - 40, h - 190], [w - 240, h - 190], [w - 310, h - 260], [w - 520, h - 260]],
+          ];
+          for (const pts of traces) {
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(${theme.brightRgb}, 0.24)`;
+            ctx.beginPath();
+            ctx.arc(pts[pts.length - 1][0], pts[pts.length - 1][1], 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (theme.motif === 'starburst') {
+          const cx = w - 180;
+          const cy = 190;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < 16; i++) {
+            const ang = (i * Math.PI * 2) / 16;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(ang) * 900, cy + Math.sin(ang) * 900);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = strokeStrong;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 180, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (theme.motif === 'chevrons') {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 3;
+          for (let y = 140; y < h; y += 160) {
+            ctx.beginPath();
+            ctx.moveTo(90, y + 70);
+            ctx.lineTo(w / 2, y);
+            ctx.lineTo(w - 90, y + 70);
+            ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 18;
+          ctx.globalAlpha = 0.6;
+          for (let x = -h; x < w + h; x += 84) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x + h, h);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawCanvasEmblem(ctx, theme, cx, cy, size) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const s = size / 64;
+        ctx.scale(s, s);
+        ctx.translate(-32, -32);
+        const c = theme.bright;
+
+        if (theme.emblem === 'radar') {
+          ctx.strokeStyle = `rgba(${theme.brightRgb}, 0.35)`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(32, 32, 24, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(${theme.brightRgb}, 0.65)`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(32, 32, 15, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = c;
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(18, 46);
+          ctx.lineTo(32, 32);
+          ctx.lineTo(50, 18);
+          ctx.stroke();
+
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(32, 32, 18, -Math.PI * 0.78, -Math.PI * 0.22);
+          ctx.stroke();
+
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(32, 32, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(44, 22, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (theme.emblem === 'fortress') {
+          ctx.fillStyle = `rgba(${theme.accentRgb}, 0.16)`;
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(12, 52);
+          ctx.lineTo(12, 24);
+          ctx.lineTo(18, 24);
+          ctx.lineTo(18, 16);
+          ctx.lineTo(25, 16);
+          ctx.lineTo(25, 24);
+          ctx.lineTo(39, 24);
+          ctx.lineTo(39, 16);
+          ctx.lineTo(46, 16);
+          ctx.lineTo(46, 24);
+          ctx.lineTo(52, 24);
+          ctx.lineTo(52, 52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(26, 52);
+          ctx.lineTo(26, 38);
+          ctx.arc(32, 38, 6, Math.PI, 0, false);
+          ctx.lineTo(38, 52);
+          ctx.stroke();
+        } else if (theme.emblem === 'atom') {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 2.5;
+          for (const deg of [30, -30, 90]) {
+            ctx.save();
+            ctx.translate(32, 32);
+            ctx.rotate((deg * Math.PI) / 180);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 24, 10, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(32, 32, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (theme.emblem === 'shieldStar') {
+          ctx.fillStyle = `rgba(${theme.accentRgb}, 0.16)`;
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(32, 8);
+          ctx.lineTo(52, 15);
+          ctx.lineTo(52, 31);
+          ctx.bezierCurveTo(52, 44, 43, 52, 32, 56);
+          ctx.bezierCurveTo(21, 52, 12, 44, 12, 31);
+          ctx.lineTo(12, 15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          const pts = [[32,19],[35.6,27.2],[44.5,28],[37.8,33.9],[39.8,42.5],[32,37.8],[24.2,42.5],[26.2,33.9],[19.5,28],[28.4,27.2]];
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
+          ctx.fill();
+        } else if (theme.emblem === 'chevrons') {
+          ctx.strokeStyle = c;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (const [yOff, lw, alpha] of [[48, 4, 0.55], [36, 4.5, 0.8], [24, 5, 1]]) {
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(14, yOff);
+            ctx.lineTo(32, yOff - 15);
+            ctx.lineTo(50, yOff);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(32, 32, 20, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(32, 32, 10, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          for (const [x1, y1, x2, y2] of [[32,6,32,18],[32,46,32,58],[6,32,18,32],[46,32,58,32]]) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(32, 32, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      async function downloadInfographicPng() {
+        const btn = $('btn-download-png');
+        const originalDisabled = btn.disabled;
+        btn.disabled = true;
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          const theme = DAY_THEMES[state.activeDay];
+          const pb = state.playbook;
+          const d = pb.days[state.activeDay];
+          const aspect = ASPECT_CONFIG[pb.aspectRatio];
+          const W = aspect.width;
+          const H = aspect.height;
+          const isWide = pb.aspectRatio === '16:9';
+          const isSquare = pb.aspectRatio === '1:1';
+
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+
+          const padX = isWide ? 56 : 52;
+          const padY = isWide ? 38 : 48;
+          const innerW = W - padX * 2;
+          const maxContentH = H - padY * 2;
+
+          const phase1Clean = d.phase1Items.map((s) => s.trim()).filter(Boolean);
+          const holdClean = d.holdItems.map((s) => s.trim()).filter(Boolean);
+          const phase2Clean = d.phase2Items.map((s) => s.trim()).filter(Boolean);
+
+          // Adaptive layout measurement loop guaranteeing ZERO clipping across all aspect ratios & bullet counts
+          function measureLayout(s) {
+            const gap = Math.round((isWide ? 14 : isSquare ? 16 : 22) * s);
+            const metaH = Math.round(52 * s);
+            const emblemSize = Math.round(94 * s);
+
+            // Measure Hero Title wrap
+            const heroFontSize = Math.round((isWide ? 56 : isSquare ? 62 : 68) * s);
+            ctx.font = `800 ${heroFontSize}px "Barlow Condensed", sans-serif`;
+            const heroTextMaxW = innerW - emblemSize - Math.round(28 * s);
+            const heroTitleText = `DAY ${theme.num}: ${d.title.toUpperCase()}`;
+            const heroLines = wrapLines(ctx, heroTitleText, heroTextMaxW);
+            const heroTextH = Math.round(24 * s) + heroLines.length * Math.round(heroFontSize * 1.02);
+            const heroH = Math.max(emblemSize, heroTextH);
+
+            // KPI Bar
+            const kpiH = Math.round((isWide ? 114 : 126) * s);
+
+            // Main Split columns
+            const colGap = Math.round(18 * s);
+            const leftW = Math.round((innerW - colGap) * (7 / 12));
+            const rightW = innerW - colGap - leftW;
+            const cardHeaderH = Math.round(52 * s);
+            const cardPad = Math.round(20 * s);
+            const bulletSize = Math.round((isWide ? 19 : isSquare ? 20 : 21) * s);
+            const bulletLH = Math.round(bulletSize * 1.34);
+            const bulletGap = Math.round(13 * s);
+            ctx.font = `500 ${bulletSize}px Inter, sans-serif`;
+
+            const p1Wrapped = phase1Clean.map((item) => wrapLines(ctx, item, leftW - cardPad * 2 - Math.round(28 * s)));
+            const p1ContentH =
+              p1Wrapped.reduce((sum, lines) => sum + Math.max(1, lines.length) * bulletLH, 0) +
+              Math.max(0, p1Wrapped.length - 1) * bulletGap;
+
+            ctx.font = `600 ${bulletSize}px Inter, sans-serif`;
+            const holdWrapped = holdClean.map((item) => wrapLines(ctx, item, rightW - cardPad * 2 - Math.round(28 * s)));
+            const holdContentH =
+              holdWrapped.reduce((sum, lines) => sum + Math.max(1, lines.length) * bulletLH, 0) +
+              Math.max(0, holdWrapped.length - 1) * bulletGap;
+
+            const minSplitH = cardHeaderH + cardPad * 2 + Math.max(p1ContentH, holdContentH, Math.round(60 * s));
+
+            // Phase 2 Banner
+            const p2HeaderH = Math.round(40 * s);
+            const p2Pad = Math.round(18 * s);
+            const p2Cols = isWide && phase2Clean.length >= 2 ? Math.min(3, phase2Clean.length) : 1;
+            const p2FontSize = Math.round((isWide ? 17 : 19) * s);
+            const p2LH = Math.round(p2FontSize * 1.3);
+            const p2RowPadY = Math.round(11 * s);
+            const p2BoxGap = Math.round(10 * s);
+            const p2BoxW = p2Cols === 1 ? innerW - p2Pad * 2 : (innerW - p2Pad * 2 - p2BoxGap * (p2Cols - 1)) / p2Cols;
+            ctx.font = `600 ${p2FontSize}px Inter, sans-serif`;
+
+            const p2Wrapped = phase2Clean.map((item) => wrapLines(ctx, item, p2BoxW - Math.round(68 * s)));
+            let p2ItemsH = 0;
+            if (p2Cols === 1) {
+              p2ItemsH =
+                p2Wrapped.reduce((sum, lines) => sum + Math.max(1, lines.length) * p2LH + p2RowPadY * 2, 0) +
+                Math.max(0, p2Wrapped.length - 1) * p2BoxGap;
+            } else {
+              const rowCount = Math.ceil(p2Wrapped.length / p2Cols);
+              for (let r = 0; r < rowCount; r++) {
+                let rowMax = 0;
+                for (let c = 0; c < p2Cols; c++) {
+                  const idx = r * p2Cols + c;
+                  if (idx < p2Wrapped.length) {
+                    rowMax = Math.max(rowMax, Math.max(1, p2Wrapped[idx].length) * p2LH + p2RowPadY * 2);
+                  }
+                }
+                p2ItemsH += rowMax + (r > 0 ? p2BoxGap : 0);
+              }
+            }
+            const phase2H = p2Pad * 2 + p2HeaderH + p2ItemsH;
+
+            // Footer
+            const footerFontSize = Math.round((isWide ? 16 : 18) * s);
+            const footerLH = Math.round(footerFontSize * 1.35);
+            ctx.font = `500 ${footerFontSize}px Inter, sans-serif`;
+            const footerMaxW = innerW - Math.round(190 * s);
+            const footerLines = wrapLines(ctx, d.footerNote, footerMaxW);
+            const footerH = Math.max(Math.round(48 * s), Math.round(18 * s) + footerLines.length * footerLH);
+
+            const totalMinH = metaH + heroH + kpiH + minSplitH + phase2H + footerH + gap * 5;
+            return {
+              s,
+              gap,
+              metaH,
+              emblemSize,
+              heroFontSize,
+              heroLines,
+              heroH,
+              kpiH,
+              colGap,
+              leftW,
+              rightW,
+              cardHeaderH,
+              cardPad,
+              bulletSize,
+              bulletLH,
+              bulletGap,
+              p1Wrapped,
+              holdWrapped,
+              minSplitH,
+              p2HeaderH,
+              p2Pad,
+              p2Cols,
+              p2FontSize,
+              p2LH,
+              p2RowPadY,
+              p2BoxGap,
+              p2BoxW,
+              p2Wrapped,
+              phase2H,
+              footerFontSize,
+              footerLH,
+              footerLines,
+              footerH,
+              totalMinH,
+            };
+          }
+
+          let layout = measureLayout(1);
+          for (let s = 0.97; s >= 0.55; s -= 0.03) {
+            if (layout.totalMinH <= maxContentH) break;
+            layout = measureLayout(s);
+          }
+
+          // Distribute any extra vertical height into Main Strategy Split card height
+          const extraSlack = Math.max(0, maxContentH - layout.totalMinH);
+          const splitH = layout.minSplitH + extraSlack;
+
+          // 1. Background Base Gradient
+          const bgGrad = ctx.createLinearGradient(0, 0, W * 0.4, H);
+          bgGrad.addColorStop(0, '#070b12');
+          bgGrad.addColorStop(0.5, '#0a101d');
+          bgGrad.addColorStop(1, '#0c1322');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // 2. Subtle Day Motif
+          drawCanvasMotif(ctx, theme, W, H);
+
+          // 3. Glow accents
+          const glowTop = ctx.createRadialGradient(W * 0.86, H * 0.12, 10, W * 0.86, H * 0.12, W * 0.55);
+          glowTop.addColorStop(0, `rgba(${theme.accentRgb}, 0.22)`);
+          glowTop.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glowTop;
+          ctx.fillRect(0, 0, W, H);
+
+          const glowBot = ctx.createRadialGradient(W * 0.12, H * 0.88, 10, W * 0.12, H * 0.88, W * 0.45);
+          glowBot.addColorStop(0, `rgba(${theme.accentRgb}, 0.10)`);
+          glowBot.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glowBot;
+          ctx.fillRect(0, 0, W, H);
+
+          // 4. Scanlines
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
+          for (let sy = 0; sy < H; sy += 4) {
+            ctx.fillRect(0, sy, W, 1);
+          }
+
+          // 5. Inner Frame & Corner HUD Brackets
+          ctx.strokeStyle = `rgba(${theme.accentRgb}, 0.26)`;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(22, 22, W - 44, H - 44);
+
+          const bLen = 44;
+          const bOff = 16;
+          ctx.strokeStyle = theme.bright;
+          ctx.lineWidth = 4;
+          // TL
+          ctx.beginPath();
+          ctx.moveTo(bOff, bOff + bLen);
+          ctx.lineTo(bOff, bOff);
+          ctx.lineTo(bOff + bLen, bOff);
+          ctx.stroke();
+          // TR
+          ctx.beginPath();
+          ctx.moveTo(W - bOff - bLen, bOff);
+          ctx.lineTo(W - bOff, bOff);
+          ctx.lineTo(W - bOff, bOff + bLen);
+          ctx.stroke();
+          // BL
+          ctx.beginPath();
+          ctx.moveTo(bOff, H - bOff - bLen);
+          ctx.lineTo(bOff, H - bOff);
+          ctx.lineTo(bOff + bLen, H - bOff);
+          ctx.stroke();
+          // BR
+          ctx.beginPath();
+          ctx.moveTo(W - bOff - bLen, H - bOff);
+          ctx.lineTo(W - bOff, H - bOff);
+          ctx.lineTo(W - bOff, H - bOff - bLen);
+          ctx.stroke();
+
+          // 6. Draw 6 Layout Sections
+          let cursorY = padY;
+          const s = layout.s;
+
+          // --- SECTION 1: TOP META STRIP ---
+          {
+            const tagFont = `700 ${Math.round(18 * s)}px "JetBrains Mono", monospace`;
+            ctx.font = tagFont;
+            const tagText = pb.allianceTag.trim() || '[ALLY]';
+            const tagW = ctx.measureText(tagText).width + Math.round(28 * s);
+            const badgeH = Math.round(36 * s);
+
+            drawRoundedRect(ctx, padX, cursorY, tagW, badgeH, 6);
+            ctx.fillStyle = `rgba(${theme.accentRgb}, 0.20)`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${theme.brightRgb}, 0.65)`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = theme.bright;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tagText, padX + Math.round(14 * s), cursorY + badgeH / 2 + 1);
+
+            ctx.font = `700 ${Math.round(16 * s)}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = '#cbd5e1';
+            const metaText = `${pb.seriesLabel.toUpperCase()} • DAY ${theme.num} OF 6`;
+            ctx.fillText(metaText, padX + tagW + Math.round(16 * s), cursorY + badgeH / 2 + 1);
+
+            // Right Duel Points Pill
+            const ptsText = d.duelPoints.toUpperCase();
+            const ptsW = ctx.measureText(ptsText).width + Math.round(34 * s);
+            drawRoundedRect(ctx, W - padX - ptsW, cursorY, ptsW, badgeH, badgeH / 2);
+            ctx.fillStyle = theme.bright;
+            ctx.fill();
+            ctx.fillStyle = '#050911';
+            ctx.fillText(ptsText, W - padX - ptsW + Math.round(17 * s), cursorY + badgeH / 2 + 1);
+
+            // Bottom Divider
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padX, cursorY + layout.metaH - 4);
+            ctx.lineTo(W - padX, cursorY + layout.metaH - 4);
+            ctx.stroke();
+
+            cursorY += layout.metaH + layout.gap;
+          }
+
+          // --- SECTION 2: HERO TITLE BANNER ---
+          {
+            const codeSize = Math.round(14 * s);
+            ctx.font = `700 ${codeSize}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = theme.bright;
+            ctx.textBaseline = 'top';
+            ctx.fillText(`// ${d.codename.toUpperCase()}`, padX, cursorY);
+
+            ctx.font = `800 ${layout.heroFontSize}px "Barlow Condensed", sans-serif`;
+            ctx.fillStyle = '#ffffff';
+            let ty = cursorY + Math.round(24 * s);
+            for (const line of layout.heroLines) {
+              ctx.fillText(line, padX, ty);
+              ty += Math.round(layout.heroFontSize * 1.02);
+            }
+
+            // Emblem octagonal frame
+            const emSize = layout.emblemSize;
+            const emX = W - padX - emSize;
+            const emY = cursorY;
+            drawChamferedOctagon(ctx, emX, emY, emSize, emSize, Math.round(16 * s));
+            const emGrad = ctx.createLinearGradient(emX, emY, emX + emSize, emY + emSize);
+            emGrad.addColorStop(0, `rgba(${theme.accentRgb}, 0.22)`);
+            emGrad.addColorStop(1, 'rgba(15, 23, 42, 0.94)');
+            ctx.fillStyle = emGrad;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${theme.brightRgb}, 0.6)`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            drawCanvasEmblem(ctx, theme, emX + emSize / 2, emY + emSize / 2, emSize * 0.66);
+            cursorY += layout.heroH + layout.gap;
+          }
+
+          // --- SECTION 3: 2-UP KPI CALLOUT BAR ---
+          {
+            const kpiW = (innerW - layout.colGap) / 2;
+            const cards = [
+              {
+                x: padX,
+                label: 'ALLIANCE TARGET',
+                val: d.targetValue,
+                sub: d.targetSub,
+                accent: theme.bright,
+              },
+              {
+                x: padX + kpiW + layout.colGap,
+                label: 'CRITICAL TIMING',
+                val: d.timingValue,
+                sub: d.timingSub,
+                accent: '#fbbf24',
+              },
+            ];
+
+            for (const c of cards) {
+              drawRoundedRect(ctx, c.x, cursorY, kpiW, layout.kpiH, 10);
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(51, 65, 85, 0.85)';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+
+              // Left accent bar
+              ctx.fillStyle = c.accent;
+              drawRoundedRect(ctx, c.x, cursorY, 6, layout.kpiH, 3);
+              ctx.fill();
+
+              const tx = c.x + Math.round(22 * s);
+              ctx.textBaseline = 'top';
+              ctx.font = `700 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = '#94a3b8';
+              ctx.fillText(c.label, tx, cursorY + Math.round(14 * s));
+
+              const valSize = Math.round((isWide ? 38 : isSquare ? 42 : 46) * s);
+              ctx.font = `800 ${valSize}px "Barlow Condensed", sans-serif`;
+              ctx.fillStyle = c.accent;
+              ctx.fillText(c.val.toUpperCase(), tx, cursorY + Math.round(33 * s), kpiW - Math.round(36 * s));
+
+              ctx.font = `500 ${Math.round(14 * s)}px Inter, sans-serif`;
+              ctx.fillStyle = '#cbd5e1';
+              ctx.fillText(c.sub, tx, cursorY + layout.kpiH - Math.round(28 * s), kpiW - Math.round(36 * s));
+            }
+            cursorY += layout.kpiH + layout.gap;
+          }
+
+          // --- SECTION 4: MAIN STRATEGY SPLIT ---
+          {
+            const leftX = padX;
+            const rightX = padX + layout.leftW + layout.colGap;
+
+            // Left Card (Phase 1)
+            drawRoundedRect(ctx, leftX, cursorY, layout.leftW, splitH, 10);
+            const leftGrad = ctx.createLinearGradient(0, cursorY, 0, cursorY + splitH);
+            leftGrad.addColorStop(0, 'rgba(13, 21, 36, 0.95)');
+            leftGrad.addColorStop(1, 'rgba(9, 14, 25, 0.96)');
+            ctx.fillStyle = leftGrad;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${theme.accentRgb}, 0.55)`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Left Header
+            ctx.save();
+            drawRoundedRect(ctx, leftX, cursorY, layout.leftW, layout.cardHeaderH, 10);
+            ctx.clip();
+            ctx.fillStyle = `rgba(${theme.accentRgb}, 0.16)`;
+            ctx.fillRect(leftX, cursorY, layout.leftW, layout.cardHeaderH);
+            ctx.restore();
+            ctx.strokeStyle = `rgba(${theme.accentRgb}, 0.35)`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(leftX, cursorY + layout.cardHeaderH);
+            ctx.lineTo(leftX + layout.leftW, cursorY + layout.cardHeaderH);
+            ctx.stroke();
+
+            ctx.textBaseline = 'middle';
+            ctx.font = `700 ${Math.round(20 * s)}px "Barlow Condensed", sans-serif`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(
+              d.phase1Title.toUpperCase(),
+              leftX + layout.cardPad,
+              cursorY + layout.cardHeaderH / 2 + 1,
+              layout.leftW - Math.round(130 * s),
+            );
+
+            ctx.font = `700 ${Math.round(11 * s)}px "JetBrains Mono", monospace`;
+            const useW = ctx.measureText('USE & PUSH').width + Math.round(16 * s);
+            drawRoundedRect(
+              ctx,
+              leftX + layout.leftW - layout.cardPad - useW,
+              cursorY + Math.round(14 * s),
+              useW,
+              layout.cardHeaderH - Math.round(28 * s),
+              4,
+            );
+            ctx.fillStyle = `rgba(${theme.accentRgb}, 0.24)`;
+            ctx.fill();
+            ctx.fillStyle = theme.bright;
+            ctx.fillText(
+              'USE & PUSH',
+              leftX + layout.leftW - layout.cardPad - useW + Math.round(8 * s),
+              cursorY + layout.cardHeaderH / 2 + 1,
+            );
+
+            // Left Bullets
+            let ly = cursorY + layout.cardHeaderH + layout.cardPad;
+            ctx.textBaseline = 'top';
+            for (const lines of layout.p1Wrapped) {
+              ctx.font = `700 ${layout.bulletSize}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = theme.bright;
+              ctx.fillText('▸', leftX + layout.cardPad, ly);
+
+              ctx.font = `500 ${layout.bulletSize}px Inter, sans-serif`;
+              ctx.fillStyle = '#f1f5f9';
+              for (const ln of lines) {
+                ctx.fillText(ln, leftX + layout.cardPad + Math.round(24 * s), ly);
+                ly += layout.bulletLH;
+              }
+              ly += layout.bulletGap;
+            }
+
+            // Right Card (Strict Hold)
+            drawRoundedRect(ctx, rightX, cursorY, layout.rightW, splitH, 10);
+            const rightGrad = ctx.createLinearGradient(0, cursorY, 0, cursorY + splitH);
+            rightGrad.addColorStop(0, 'rgba(24, 13, 18, 0.95)');
+            rightGrad.addColorStop(1, 'rgba(14, 9, 14, 0.96)');
+            ctx.fillStyle = rightGrad;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.62)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Right Header
+            ctx.save();
+            drawRoundedRect(ctx, rightX, cursorY, layout.rightW, layout.cardHeaderH, 10);
+            ctx.clip();
+            ctx.fillStyle = 'rgba(69, 10, 10, 0.78)';
+            ctx.fillRect(rightX, cursorY, layout.rightW, layout.cardHeaderH);
+            ctx.restore();
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rightX, cursorY + layout.cardHeaderH);
+            ctx.lineTo(rightX + layout.rightW, cursorY + layout.cardHeaderH);
+            ctx.stroke();
+
+            ctx.textBaseline = 'middle';
+            ctx.font = `700 ${Math.round(20 * s)}px "Barlow Condensed", sans-serif`;
+            ctx.fillStyle = '#fee2e2';
+            ctx.fillText(
+              d.holdTitle.toUpperCase(),
+              rightX + layout.cardPad,
+              cursorY + layout.cardHeaderH / 2 + 1,
+              layout.rightW - Math.round(92 * s),
+            );
+
+            ctx.font = `700 ${Math.round(11 * s)}px "JetBrains Mono", monospace`;
+            const holdTagW = ctx.measureText('HOLD').width + Math.round(16 * s);
+            drawRoundedRect(
+              ctx,
+              rightX + layout.rightW - layout.cardPad - holdTagW,
+              cursorY + Math.round(14 * s),
+              holdTagW,
+              layout.cardHeaderH - Math.round(28 * s),
+              4,
+            );
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+            ctx.fill();
+            ctx.fillStyle = '#fca5a5';
+            ctx.fillText(
+              'HOLD',
+              rightX + layout.rightW - layout.cardPad - holdTagW + Math.round(8 * s),
+              cursorY + layout.cardHeaderH / 2 + 1,
+            );
+
+            // Right Bullets
+            let ry = cursorY + layout.cardHeaderH + layout.cardPad;
+            ctx.textBaseline = 'top';
+            for (const lines of layout.holdWrapped) {
+              ctx.font = `700 ${layout.bulletSize}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = '#f87171';
+              ctx.fillText('✕', rightX + layout.cardPad, ry);
+
+              ctx.font = `600 ${layout.bulletSize}px Inter, sans-serif`;
+              ctx.fillStyle = '#fef2f2';
+              for (const ln of lines) {
+                ctx.fillText(ln, rightX + layout.cardPad + Math.round(24 * s), ry);
+                ry += layout.bulletLH;
+              }
+              ry += layout.bulletGap;
+            }
+
+            cursorY += splitH + layout.gap;
+          }
+
+          // --- SECTION 5: PHASE 2 TIMED EXECUTION BANNER ---
+          {
+            drawRoundedRect(ctx, padX, cursorY, innerW, layout.phase2H, 10);
+            const p2Grad = ctx.createLinearGradient(padX, cursorY, W - padX, cursorY + layout.phase2H);
+            p2Grad.addColorStop(0, `rgba(${theme.accentRgb}, 0.24)`);
+            p2Grad.addColorStop(0.5, 'rgba(12, 20, 36, 0.96)');
+            p2Grad.addColorStop(1, `rgba(${theme.accentRgb}, 0.16)`);
+            ctx.fillStyle = p2Grad;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${theme.brightRgb}, 0.72)`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.textBaseline = 'middle';
+            ctx.font = `800 ${Math.round(24 * s)}px "Barlow Condensed", sans-serif`;
+            ctx.fillStyle = theme.bright;
+            ctx.fillText(
+              `⚡ ${d.phase2Title.toUpperCase()}`,
+              padX + layout.p2Pad,
+              cursorY + layout.p2Pad + Math.round(14 * s),
+              innerW - Math.round(210 * s),
+            );
+
+            ctx.font = `700 ${Math.round(12 * s)}px "JetBrains Mono", monospace`;
+            const teW = ctx.measureText('TIMED EXECUTION').width + Math.round(20 * s);
+            const teH = Math.round(26 * s);
+            drawRoundedRect(ctx, W - padX - layout.p2Pad - teW, cursorY + layout.p2Pad, teW, teH, 5);
+            ctx.fillStyle = theme.bright;
+            ctx.fill();
+            ctx.fillStyle = '#050911';
+            ctx.fillText('TIMED EXECUTION', W - padX - layout.p2Pad - teW + Math.round(10 * s), cursorY + layout.p2Pad + teH / 2 + 1);
+
+            let boxY = cursorY + layout.p2Pad + layout.p2HeaderH;
+            ctx.textBaseline = 'top';
+            const rowCount = Math.ceil(layout.p2Wrapped.length / layout.p2Cols);
+            for (let r = 0; r < rowCount; r++) {
+              let rowH = 0;
+              for (let c = 0; c < layout.p2Cols; c++) {
+                const idx = r * layout.p2Cols + c;
+                if (idx < layout.p2Wrapped.length) {
+                  rowH = Math.max(rowH, Math.max(1, layout.p2Wrapped[idx].length) * layout.p2LH + layout.p2RowPadY * 2);
+                }
+              }
+
+              for (let c = 0; c < layout.p2Cols; c++) {
+                const idx = r * layout.p2Cols + c;
+                if (idx >= layout.p2Wrapped.length) continue;
+                const bx = padX + layout.p2Pad + c * (layout.p2BoxW + layout.p2BoxGap);
+
+                drawRoundedRect(ctx, bx, boxY, layout.p2BoxW, rowH, 8);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Number Pill
+                const numPillW = Math.round(34 * s);
+                const numPillH = Math.round(24 * s);
+                drawRoundedRect(ctx, bx + Math.round(12 * s), boxY + layout.p2RowPadY - 1, numPillW, numPillH, 5);
+                ctx.fillStyle = `rgba(${theme.accentRgb}, 0.24)`;
+                ctx.fill();
+                ctx.strokeStyle = `rgba(${theme.brightRgb}, 0.48)`;
+                ctx.stroke();
+
+                ctx.font = `700 ${Math.round(13 * s)}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = theme.bright;
+                ctx.fillText(`0${idx + 1}`, bx + Math.round(19 * s), boxY + layout.p2RowPadY + Math.round(3 * s));
+
+                ctx.font = `600 ${layout.p2FontSize}px Inter, sans-serif`;
+                ctx.fillStyle = '#ffffff';
+                let p2y = boxY + layout.p2RowPadY;
+                for (const ln of layout.p2Wrapped[idx]) {
+                  ctx.fillText(ln, bx + Math.round(56 * s), p2y);
+                  p2y += layout.p2LH;
+                }
+              }
+              boxY += rowH + layout.p2BoxGap;
+            }
+            cursorY += layout.phase2H + layout.gap;
+          }
+
+          // --- SECTION 6: FOOTER STRIP ---
+          {
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padX, cursorY);
+            ctx.lineTo(W - padX, cursorY);
+            ctx.stroke();
+
+            ctx.textBaseline = 'top';
+            ctx.font = `500 ${layout.footerFontSize}px Inter, sans-serif`;
+            ctx.fillStyle = '#cbd5e1';
+            let fy = cursorY + Math.round(14 * s);
+            for (const ln of layout.footerLines) {
+              ctx.fillText(ln, padX, fy);
+              fy += layout.footerLH;
+            }
+
+            const stampText = `${pb.allianceTag.trim() || '[ALLY]'} // ${theme.shortCode}`;
+            ctx.font = `700 ${Math.round(16 * s)}px "JetBrains Mono", monospace`;
+            const stampW = ctx.measureText(stampText).width + Math.round(28 * s);
+            const stampH = Math.round(36 * s);
+            drawRoundedRect(ctx, W - padX - stampW, cursorY + Math.round(12 * s), stampW, stampH, 6);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(stampText, W - padX - stampW + Math.round(14 * s), cursorY + Math.round(12 * s) + stampH / 2 + 1);
+          }
+
+          // Trigger Download
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('Canvas failed to generate PNG blob.');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = getExportFilename();
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ${getExportFilename()}`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast(`PNG Export failed: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = originalDisabled;
+        }
+      }
+
+      // Wire Up Event Listeners
+      function bindEvents() {
+        // Day Switcher
+        $('day-selector').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-day-key]');
+          if (btn) switchDay(btn.dataset.dayKey);
+        });
+
+        // Aspect Switcher
+        $('aspect-switcher').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-aspect]');
+          if (!btn) return;
+          state.playbook.aspectRatio = btn.dataset.aspect;
+          markDirtyAndRenderPreview();
+        });
+
+        // Mobile Tabs
+        $('tab-preview').addEventListener('click', () => setMobileTab('preview'));
+        $('tab-edit').addEventListener('click', () => setMobileTab('edit'));
+
+        // Global & Day Live Inputs
+        $('ed-alliance-tag').addEventListener('input', (e) => {
+          state.playbook.allianceTag = e.target.value;
+          markDirtyAndRenderPreview();
+        });
+        $('ed-series-label').addEventListener('input', (e) => {
+          state.playbook.seriesLabel = e.target.value;
+          markDirtyAndRenderPreview();
+        });
+
+        const dayFieldBindings = [
+          ['ed-day-title', 'title'],
+          ['ed-duel-points', 'duelPoints'],
+          ['ed-codename', 'codename'],
+          ['ed-target-value', 'targetValue'],
+          ['ed-target-sub', 'targetSub'],
+          ['ed-timing-value', 'timingValue'],
+          ['ed-timing-sub', 'timingSub'],
+          ['ed-phase1-title', 'phase1Title'],
+          ['ed-hold-title', 'holdTitle'],
+          ['ed-phase2-title', 'phase2Title'],
+          ['ed-footer-note', 'footerNote'],
+        ];
+
+        for (const [elId, prop] of dayFieldBindings) {
+          $(elId).addEventListener('input', (e) => {
+            state.playbook.days[state.activeDay][prop] = e.target.value;
+            if (prop === 'title') {
+              $('editor-heading').textContent = `Day ${DAY_THEMES[state.activeDay].num}: ${e.target.value} Editor`;
+            }
+            markDirtyAndRenderPreview();
+          });
+        }
+
+        // Add Item Buttons
+        document.querySelectorAll('[data-add-list]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const listKey = btn.dataset.addList;
+            state.playbook.days[state.activeDay][listKey].push('');
+            markDirty();
+            renderDynamicList(listKey, `list-${listKey}`);
+            renderInfographicPreview();
+            refreshIcons();
+            const inputs = $(`list-${listKey}`).querySelectorAll('input');
+            if (inputs.length) inputs[inputs.length - 1].focus();
+          });
+        });
+
+        // Reset Day Defaults (instant with Undo toast)
+        $('btn-reset-day').addEventListener('click', () => {
+          const dayKey = state.activeDay;
+          const prevDay = clone(state.playbook.days[dayKey]);
+          state.playbook.days[dayKey] = createDefaultDays()[dayKey];
+          markDirty();
+          renderTopControls();
+          renderEditorFields();
+          renderInfographicPreview();
+          showToast(`Reset Day ${DAY_THEMES[dayKey].num} to default strategy.`, 'info', {
+            label: 'Undo',
+            onClick: () => {
+              state.playbook.days[dayKey] = prevDay;
+              markDirty();
+              renderTopControls();
+              renderEditorFields();
+              renderInfographicPreview();
+            },
+          });
+        });
+
+        // Header Action Buttons
+        $('btn-save-site').addEventListener('click', () => saveToSite());
+        $('btn-download-png').addEventListener('click', () => downloadInfographicPng());
+        $('btn-copy-text').addEventListener('click', () => copyDiscordMarkdown());
+        $('btn-backup-json').addEventListener('click', () => backupJson());
+        $('btn-load-json').addEventListener('click', () => $('input-load-json').click());
+        $('input-load-json').addEventListener('change', (e) => {
+          handleJsonFileLoad(e.target.files?.[0]);
+          e.target.value = '';
+        });
+
+        // PIN Modal Events
+        $('pin-close-x').addEventListener('click', closePinModal);
+        $('pin-cancel').addEventListener('click', closePinModal);
+        $('pin-modal').addEventListener('click', (e) => {
+          if (e.target === $('pin-modal')) closePinModal();
+        });
+        $('pin-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pin = $('pin-input').value.trim();
+          if (!pin) return;
+          saveToSite(pin);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !$('pin-modal').classList.contains('hidden')) {
+            closePinModal();
+          }
+        });
+
+        // Responsive Stage Observer
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(() => fitPreviewStage());
+          ro.observe($('preview-stage'));
+        } else {
+          window.addEventListener('resize', fitPreviewStage);
+        }
+      }
+
+      // Initialize App
+      bindEvents();
+      applyDayCssVars();
+      renderTopControls();
+      renderEditorFields();
+      renderInfographicPreview();
+      refreshIcons();
+      loadFromSite();
+    })();
+  </script>
+</body>
+</html>

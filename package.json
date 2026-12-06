@@ -1,0 +1,10 @@
+{
+  "name": "last-war-vs-duel-infographic-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Editable 6-day Last War VS Alliance Duel strategy infographic generator with Netlify Blobs persistence",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
