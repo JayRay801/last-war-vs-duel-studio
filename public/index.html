@@ -1564,13 +1564,21 @@
         }
       }
 
+      function getPlaybookApiUrl() {
+        const p = window.location.pathname || '/';
+        if (p === '/vsstudio' || p.startsWith('/vsstudio/')) {
+          return '/vsstudio/api/playbook';
+        }
+        return '/api/playbook';
+      }
+
       // API Sync: Load on Startup
       async function loadFromSite() {
         state.syncMode = 'connecting';
         renderSyncPill();
 
         try {
-          const res = await fetch('/api/playbook', {
+          const res = await fetch(getPlaybookApiUrl(), {
             method: 'GET',
             cache: 'no-store',
             headers: { Accept: 'application/json' },
@@ -1673,7 +1681,7 @@
             headers['x-editor-pin'] = activePin;
           }
 
-          const res = await fetch('/api/playbook', {
+          const res = await fetch(getPlaybookApiUrl(), {
             method: 'POST',
             headers,
             body: JSON.stringify(state.playbook),

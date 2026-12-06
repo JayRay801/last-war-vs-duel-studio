@@ -1,8 +1,25 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "public"
   functions = "netlify/functions"
 
 [[redirects]]
+  from = "/vsstudio/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/vsstudio"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/vsstudio/*"
+  to = "/:splat"
   status = 200
